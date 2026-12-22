@@ -1,1603 +1,1355 @@
-/* Import font dari Google Fonts (opsional, tapi membuat tampilan lebih baik) */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+/* =================================================================
+   PUSAT PRODUKTIVITAS — EDITORIAL WARM PAPER THEME
+   Termasuk styling terpadu untuk widget Trakteer di bagian akhir.
+   ================================================================= */
 
-/* --- Variabel Warna dan Pengaturan Global --- */
 :root {
-    /* Mode Gelap (Default) */
-    --primary-color: #bb86fc;
-    --background-color: #121212;
-    --surface-color: #1e1e1e;
-    --on-surface-color: #e0e0e0;
-    --on-primary-color: #000000;
-    --text-secondary-color: #a0a0a0;
-    --pinned-color: #2a2a2d;
+  /* Mode Gelap (Espresso / Warm Charcoal) */
+  --bg: #181614;
+  --surface: #221f1c;
+  --surface-2: #2b2723;
+  --surface-elevated: #312c27;
+  --ink: #f1ece3;
+  --ink-muted: #a69d90;
+  --line: #38322c;
+  --line-strong: #4e463e;
+  --accent: #d4764c;
+  --accent-hover: #e0865d;
+  --accent-soft: rgba(212, 118, 76, 0.16);
+  --accent-ink: #181614;
+  --danger: #e06c65;
+  --danger-soft: rgba(224, 108, 101, 0.14);
+  --ok: #78a98c;
+  --overlay: rgba(12, 10, 8, 0.68);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+
+  /* Tipografi */
+  --font-serif: "Newsreader", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Tata letak */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --max-width: 720px;
+  --navbar-height: 68px;
 }
 
 body.light-mode {
-    /* Mode Terang */
-    --primary-color: #6200ee;
-    --background-color: #f5f5f5;
-    --surface-color: #ffffff;
-    --on-surface-color: #1f1f1f;
-    --on-primary-color: #ffffff;
-    --text-secondary-color: #5f5f5f;
-    --pinned-color: #eaddff;
+  /* Mode Terang (Editorial Warm Paper) */
+  --bg: #f6f1e8;
+  --surface: #fffdf8;
+  --surface-2: #efe8db;
+  --surface-elevated: #ffffff;
+  --ink: #231f1a;
+  --ink-muted: #6c6358;
+  --line: #dfd6c7;
+  --line-strong: #c9beac;
+  --accent: #b4532a;
+  --accent-hover: #9a4420;
+  --accent-soft: rgba(180, 83, 42, 0.1);
+  --accent-ink: #fffdf8;
+  --danger: #b43c35;
+  --danger-soft: rgba(180, 60, 53, 0.1);
+  --ok: #3f6a54;
+  --overlay: rgba(35, 31, 26, 0.42);
+  --shadow: 0 10px 28px rgba(35, 31, 26, 0.1);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
-    font-family: 'Poppins', sans-serif;
-    background-color: var(--background-color);
-    color: var(--on-surface-color);
-    margin: 0;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.3s, color 0.3s;
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* --- TATA LETAK UTAMA & SISTEM HALAMAN --- */
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ================= APP SHELL & PAGES ================= */
 .app-container {
-    padding-bottom: 80px; /* Memberi ruang agar konten tidak tertutup navbar */
+  min-height: 100vh;
+  padding-bottom: calc(var(--navbar-height) + 28px);
 }
 
 .page {
-    display: none; /* Semua halaman disembunyikan secara default */
+  display: none;
 }
 
 .page.active {
-    display: block; /* Hanya halaman dengan kelas .active yang tampil */
+  display: block;
 }
 
-/* === CSS Header Global yang Konsisten === */
-header {
-    background-color: var(--surface-color);
-    padding: 15px 20px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background-color 0.3s;
-    /* Menambahkan ini untuk beberapa layout mobile */
-    position: sticky;
-    top: 0;
-    z-index: 100;
+.overlay-page {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-header h1 {
-    margin: 0;
-    font-size: 24px;
-    color: var(--primary-color);
+.overlay-page.active {
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
-.header-group-left, .header-group-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1; /* Memberi ruang yang fleksibel */
+.page-main {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 18px 18px 28px;
 }
 
+.overlay-page .page-main {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.overlay-page .page-main::-webkit-scrollbar {
+  width: 6px;
+}
+
+.overlay-page .page-main::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* ================= HEADER ================= */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px max(18px, calc((100% - var(--max-width)) / 2 + 18px));
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.header-group-left,
 .header-group-right {
-    justify-content: flex-end; /* Dorong isinya ke kanan */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-/* Tombol kembali di dalam grup */
-.header-group-left #back-from-archive-btn {
-    padding: 0;
-    color: var(--primary-color);
-    font-size: 28px;
-    background: none;
-    border: none;
-    cursor: pointer;
-}
-
-main { padding: 20px; }
-
-
-/* --- BOTTOM NAVBAR --- */
-.bottom-navbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 65px;
-    background-color: var(--surface-color);
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    z-index: 1000;
-    transition: background-color 0.3s;
-}
-
-.nav-button {
-    background: none; border: none; font-size: 28px;
-    color: var(--text-secondary-color); cursor: pointer; transition: color 0.2s, transform 0.2s;
-}
-.nav-button:active { transform: scale(0.9); }
-.nav-button.active { color: var(--primary-color); }
-
-.nav-button-add {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    border: none; width: 60px; height: 60px; border-radius: 50%;
-    font-size: 36px; font-weight: 300; display: flex;
-    justify-content: center; align-items: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    cursor: pointer; transform: translateY(-20px); transition: all 0.3s;
-}
-.nav-button-add:active { transform: translateY(-20px) scale(0.95); }
-
-
-/* --- Komponen di Halaman Catatan --- */
-#theme-toggle-button {
-    background: none; border: none; cursor: pointer; color: var(--on-surface-color);
-    padding: 5px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-}
-#theme-toggle-button svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.3s ease; }
-#theme-toggle-button:active svg { transform: scale(0.85) rotate(90deg); }
-
-.search-container { margin-bottom: 20px; position: relative; }
-#search-input {
-    width: 100%; padding: 12px 20px; border-radius: 10px; border: 1px solid transparent;
-    background-color: rgba(128, 128, 128, 0.15); color: var(--on-surface-color); font-size: 16px; box-sizing: border-box;
-}
-#search-input:focus { outline: none; border-color: var(--primary-color); background-color: var(--surface-color); }
-
-#notes-list { list-style-type: none; padding: 0; margin: 0; }
-#notes-list li {
-    background-color: var(--surface-color); padding: 15px 20px; border-radius: 12px;
-    margin-bottom: 15px; cursor: pointer; transition: all 0.3s ease; display: flex;
-    justify-content: space-between; align-items: center; gap: 15px;
-}
-#notes-list li:hover { background-color: var(--pinned-color); }
-#notes-list li.pinned { background-color: var(--pinned-color); }
-.note-title {
-    flex-grow: 1; font-size: 18px; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; display: flex; align-items: center;
-}
-.pin-indicator { font-size: 16px; margin-right: 10px; }
-.note-controls { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
-.progress-chart {
-    width: 40px; height: 40px; border-radius: 50%; position: relative;
-    display: flex; justify-content: center; align-items: center;
-    background: conic-gradient(var(--primary-color) 0% var(--progress-percent, 0%), rgba(128, 128, 128, 0.2) 0% 100%);
-}
-.progress-chart::before {
-    content: ''; position: absolute; width: 70%; height: 70%;
-    background-color: var(--surface-color); border-radius: 50%; transition: background-color 0.3s;
-}
-.progress-chart span { position: relative; z-index: 1; font-size: 12px; font-weight: 600; }
-.delete-note-btn {
-    background: none; border: none; color: var(--error-color); font-size: 24px;
-    font-weight: bold; cursor: pointer; padding: 0; opacity: 0.7; transition: opacity 0.2s;
-}
-.delete-note-btn:hover { opacity: 1; }
-
-/* --- HALAMAN EDITOR (DIPERBARUI) --- */
-#editor-view {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background-color: var(--background-color); z-index: 2000;
-    transform: translateX(100%); transition: transform 0.3s ease-in-out;
-    display: flex; flex-direction: column; /* Menggunakan flexbox untuk layout */
-}
-#editor-view.active { transform: translateX(0); }
-#editor-view header { flex-shrink: 0; } /* Header tidak akan menyusut */
-#editor-view main { flex-grow: 1; display: flex; flex-direction: column; } /* Main akan mengisi sisa ruang */
-
-/* --- Penataan Indikator Scroll Kustom untuk Editor (DIPERBAIKI) --- */
-/* Targetkan elemen <main> di dalam #editor-view */
-
-#editor-view main::-webkit-scrollbar {
-  width: 6px; 
-}
-
-#editor-view main::-webkit-scrollbar-track {
+.icon-btn {
+  appearance: none;
+  border: 1px solid transparent;
   background: transparent;
-  margin: 5px 0;
+  color: var(--ink);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-#editor-view main::-webkit-scrollbar-thumb {
-  background-color: var(--primary-color);
-  border-radius: 10px;
-  opacity: 0.6;
-  transition: opacity 0.2s;
+.icon-btn:hover {
+  background-color: var(--surface-2);
+  border-color: var(--line);
 }
 
-#editor-view main::-webkit-scrollbar-thumb:hover {
-  opacity: 1;
+.icon-btn.danger-icon:hover {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+  border-color: transparent;
 }
 
-/* Penargetan untuk Firefox juga diubah */
-#editor-view main {
-    /* Pastikan elemen ini bisa di-scroll */
-    overflow-y: auto; 
-    
-    /* Properti scrollbar untuk Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: var(--primary-color) transparent;
+.pill-btn,
+.picker-btn,
+.settings-action-btn,
+.unarchive-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
 }
 
-/* Penataan Header Editor */
-.editor-header-left, .editor-header-right { display: flex; align-items: center; }
-
-#back-button {
-    background: none; border: none; color: var(--primary-color);
-    font-size: 28px; cursor: pointer; padding: 0 10px 0 0;
-}
-
-#edit-note-button {
-    background: none; border: 1px solid var(--primary-color);
-    color: var(--primary-color); padding: 5px 15px; border-radius: 20px;
-    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-}
-#edit-note-button:hover { background-color: var(--primary-color); color: var(--on-primary-color); }
-#edit-note-button.hidden { display: none; } /* Untuk menyembunyikan tombol */
-
-/* Penataan Judul & Konten Editor */
-#note-title-input {
-    width: 100%; box-sizing: border-box; padding: 10px 0; margin-bottom: 10px;
-    background: none; border: none; border-bottom: 1px solid transparent; /* Garis bawah transparan saat read-only */
-    color: var(--on-surface-color); font-size: 22px; font-weight: 600;
-    transition: border-color 0.3s;
-}
-/* Gaya saat dalam mode edit */
-#note-title-input:not([readonly]) {
-    border-bottom: 1px solid var(--surface-color);
-}
-#note-title-input:focus { outline: none; border-bottom-color: var(--primary-color); }
-
-#note-content-editor {
-    flex-grow: 1; /* Konten akan mengisi sisa tinggi */
-    outline: none; font-size: 16px; line-height: 1.7;
-    padding-bottom: 20px; /* Jarak bawah */
-}
-/* Gaya saat dalam mode hanya baca */
-#note-content-editor[contenteditable="false"] {
-    caret-color: transparent; /* Sembunyikan kursor ketik yang berkedip */
-}
-
-/* --- PENATAAN FITUR KALENDER --- */
-.calendar-container {
-    background-color: var(--surface-color);
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-
-.calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-#month-year-display {
-    font-size: 1.2em;
-    font-weight: 600;
-    color: var(--on-surface-color);
-    cursor: pointer; /* Tambahkan ini */
-    padding: 5px 10px; /* Tambahkan sedikit ruang agar mudah diklik */
-    border-radius: 8px; /* Sedikit lengkungan agar lebih manis */
-    transition: background-color 0.2s; /* Efek hover */
-}
-
-#month-year-display:hover {
-    background-color: var(--pinned-color);
-}
-
-
-.calendar-header button {
-    background: none;
-    border: none;
-    font-size: 24px;
-    font-weight: bold;
-    color: var(--primary-color);
-    cursor: pointer;
-    padding: 5px 10px;
-}
-
-.calendar-weekdays, .calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-}
-
-.calendar-weekdays {
-    margin-bottom: 10px;
-    font-size: 0.8em;
-    font-weight: 600;
-    color: var(--text-secondary-color);
-}
-
-.calendar-day {
-    padding: 10px 5px;
-    font-size: 0.9em;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 35px;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-}
-
-.calendar-day:hover {
-    background-color: var(--pinned-color);
-}
-
-.calendar-day.other-month {
-    color: var(--text-secondary-color);
-    opacity: 0.5;
-}
-
-.calendar-day.current-day {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    font-weight: bold;
-}
-
-/* PERBAIKAN: Memastikan header kalender bisa diklik */
-#page-calendar header {
-    position: relative;
-    z-index: 1;
-}
-
-/* --- PENATAAN MODAL DATE PICKER --- */
-
-.modal-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 3000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    
-    /* Sembunyikan secara default dengan transisi */
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-}
-
-.modal-container.active {
-    /* Tampilkan saat aktif */
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.modal-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.6);
-}
-
-.picker-panel {
-    position: relative; /* Agar berada di atas overlay */
-    background-color: var(--surface-color);
-    border-radius: 16px;
-    width: 90%;
-    max-width: 350px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-
-    /* Efek muncul dari kecil ke besar */
-    transform: scale(0.95);
-    transition: transform 0.3s ease;
-}
-
-.modal-container.active .picker-panel {
-    transform: scale(1);
-}
-
-.picker-header {
-    padding: 20px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
-    text-align: center;
-}
-
-.picker-header h3 {
-    margin: 0;
-    font-size: 1.1em;
-}
-
-.picker-content {
-    display: flex;
-    justify-content: center;
-    padding: 15px;
-    gap: 10px;
-}
-
-.scroller {
-    flex: 1;
-    height: 200px;
-    overflow-y: scroll;
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 8px;
-    padding: 5px;
-}
-
-/* Penataan scrollbar (opsional tapi bagus) */
-.scroller::-webkit-scrollbar {
-    width: 6px;
-}
-.scroller::-webkit-scrollbar-thumb {
-    background: rgba(128, 128, 128, 0.4);
-    border-radius: 3px;
-}
-
-.scroll-item {
-    padding: 10px;
-    text-align: center;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-.scroll-item:hover {
-    background-color: var(--pinned-color);
-}
-
-.scroll-item.selected {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    font-weight: 600;
-}
-
-.picker-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 15px;
-    padding: 15px 20px;
-    border-top: 1px solid rgba(128, 128, 128, 0.2);
-}
-
-.picker-btn {
-    background: none;
-    border: 1px solid var(--text-secondary-color);
-    color: var(--on-surface-color);
-    padding: 8px 20px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
+.pill-btn:hover,
+.picker-btn:hover,
+.settings-action-btn:hover,
+.unarchive-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
 .picker-btn.primary {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    border-color: var(--primary-color);
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-/* --- PENATAAN AGENDA HARIAN --- */
-
-.daily-agenda-container {
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(128, 128, 128, 0.2);
+.picker-btn.primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
-#agenda-date-title {
-    font-size: 1.1em;
-    font-weight: 600;
-    margin-bottom: 20px;
-    color: var(--on-surface-color);
+/* ================= BOTTOM NAVBAR ================= */
+.bottom-navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  height: var(--navbar-height);
+  padding: 0 max(12px, calc((100% - var(--max-width)) / 2));
+  background-color: var(--surface);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
 }
 
-/* Penataan untuk setiap item di daftar agenda */
-.agenda-item {
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    padding: 15px;
-    margin-bottom: 15px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+.nav-button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease;
 }
 
-.agenda-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+.nav-button:hover {
+  color: var(--ink);
 }
 
-.agenda-item h4 {
-    margin: 0 0 8px 0;
-    font-size: 1em;
-    font-weight: 600;
-    color: var(--on-surface-color);
+.nav-button.active {
+  color: var(--accent);
 }
 
-/* Penataan untuk pratinjau/cuplikan konten */
-.agenda-item p {
-    margin: 0 0 12px 0;
-    font-size: 0.9em;
-    color: var(--text-secondary-color);
-    line-height: 1.5;
-
-    /* Trik CSS untuk membatasi teks hanya 2 baris */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+.nav-button-add {
+  appearance: none;
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transform: translateY(-10px);
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
-.agenda-read-more {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.9em;
-    font-weight: 600;
-    color: var(--primary-color);
-    cursor: pointer;
+.nav-button-add:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
-/* --- Tambahkan Blok Baru Ini --- */
-
-/* Penataan untuk wadah tanggal di editor */
-.due-date-container {
-    display: flex;
-    align-items: center;
-    background-color: var(--surface-color);
-    border-radius: 20px;
-    padding: 5px 5px 5px 12px;
-    border: 1px solid var(--surface-color);
-    cursor: pointer;
-    transition: all 0.2s;
+.nav-button-add:active {
+  transform: translateY(-10px) scale(0.95);
 }
 
-.due-date-container:hover {
-    border-color: var(--primary-color);
+/* ================= NOTES & ARCHIVE LIST ================= */
+.search-container {
+  margin-bottom: 16px;
 }
 
-#due-date-display {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--on-surface-color);
+#search-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-#remove-due-date-btn {
-    background: none;
-    border: none;
-    color: var(--text-secondary-color);
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-left: 8px;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
+#search-input::placeholder {
+  color: var(--ink-muted);
 }
 
-#remove-due-date-btn:hover {
-    background-color: rgba(128, 128, 128, 0.2);
+#search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background-color: var(--surface-elevated);
 }
 
-#remove-due-date-btn.hidden {
-    display: none;
+.notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-/* --- Tambahkan Blok Baru Ini --- */
+.notes-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
 
-/* Penataan untuk wadah pengingat di editor */
+.notes-list li:hover {
+  border-color: var(--line-strong);
+  background-color: var(--surface-elevated);
+}
+
+.notes-list li.pinned {
+  border-left: 3px solid var(--accent);
+  background-color: var(--surface-2);
+}
+
+.note-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-widget-area {
+  flex-shrink: 0;
+}
+
+.progress-chart {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--accent) 0% var(--progress-percent, 0%), var(--line) 0% 100%);
+}
+
+.progress-chart::before {
+  content: "";
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background-color: var(--surface);
+}
+
+.notes-list li.pinned .progress-chart::before {
+  background-color: var(--surface-2);
+}
+
+.progress-chart span {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.delete-note-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.delete-note-btn:hover {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--ink-muted);
+  padding: 36px 16px;
+  background-color: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ================= NOTE EDITOR ================= */
+.editor-main {
+  display: flex;
+  flex-direction: column;
+}
+
+#note-title-input {
+  width: 100%;
+  padding: 8px 0 12px;
+  margin-bottom: 8px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+#note-title-input:not([readonly]) {
+  border-bottom-color: var(--line);
+}
+
+#note-title-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.note-content-editor {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.7;
+  padding-bottom: 36px;
+}
+
+.note-content-editor[contenteditable="false"] {
+  caret-color: transparent;
+}
+
+.checklist-readonly {
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-item-readonly {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.readonly-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist-item-readonly.checked label {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+/* ================= REMINDER PICKER ================= */
 .reminder-container {
-    margin: 15px 0;
-    min-height: 32px; /* Memberi ruang agar layout tidak loncat */
+  margin: 8px 0 14px;
+  min-height: 34px;
 }
 
-/* Gaya untuk tombol 'Tambah Pengingat' */
 .add-reminder-btn {
-    background: none;
-    border: none;
-    font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary-color);
-    cursor: pointer;
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: background-color 0.2s, color 0.2s;
+  appearance: none;
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
 }
 
 .add-reminder-btn:hover {
-    background-color: var(--surface-color);
-    color: var(--primary-color);
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
-/* Gaya untuk 'chip' saat tanggal sudah diatur */
 .reminder-chip {
-    display: inline-flex;
-    align-items: center;
-    background-color: var(--pinned-color);
-    border: 1px solid var(--surface-color);
-    border-radius: 20px;
-    padding: 5px 5px 5px 12px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 4px 6px 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
-/* Tombol 'x' untuk menghapus pengingat */
 .remove-reminder-btn {
-    background: none;
-    border: none;
-    color: var(--on-surface-color);
-    opacity: 0.7;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-left: 8px;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s, opacity 0.2s;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .remove-reminder-btn:hover {
-    background-color: rgba(0, 0, 0, 0.1);
-    opacity: 1;
+  color: var(--danger);
+  background-color: var(--danger-soft);
 }
 
-/* --- Tambahkan Blok Ini di Akhir style.css --- */
-
-/* Penanda titik untuk tanggal yang memiliki catatan */
-.note-indicator {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--primary-color);
-    position: absolute;
-    bottom: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.calendar-day {
-    position: relative; /* Diperlukan agar indikator bisa diposisikan */
-}
-
-/* 1. Wadah Utama Picker */
 .custom-reminder-picker {
-    background-color: var(--pinned-color);
-    border: 1px solid var(--surface-color);
-    border-radius: 12px;
-    padding: 15px;
-    margin: 15px 0;
-    
-    /* Sembunyikan secara default menggunakan display */
-    display: none; 
-    
-    /* Properti untuk transisi saat muncul/hilang */
-    animation: fadeIn 0.3s ease;
+  display: none;
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin: 10px 0 18px;
 }
 
 .custom-reminder-picker.active {
-    display: block; /* Tampilkan saat aktif */
+  display: block;
 }
 
-/* 2. Logika untuk Menukar Tampilan (Initial vs Calendar) */
 .picker-view {
-    display: none; /* Semua view disembunyikan secara default */
-    flex-direction: column;
-    gap: 15px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .picker-view.active {
-    display: flex; /* Hanya view dengan kelas .active yang akan tampil */
+  display: flex;
 }
 
-/* 3. Penataan Tampilan Awal */
 .picker-input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .picker-input-group label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-secondary-color);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
 .picker-input-group input,
 .date-display-btn {
-    width: 100%;
-    box-sizing: border-box; /* Agar padding tidak merusak layout */
-    background-color: var(--surface-color);
-    color: var(--on-surface-color);
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 10px;
-    font-size: 16px;
-    font-family: 'Poppins', sans-serif;
-    text-align: left;
-}
-
-.picker-input-group input:focus,
-.date-display-btn:focus {
-    outline: none;
-    border-color: var(--primary-color);
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
 }
 
 .date-display-btn {
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.date-display-btn:hover {
-    background-color: rgba(128, 128, 128, 0.1);
-}
-
-.date-display-btn span {
-    display: block;
+  cursor: pointer;
 }
 
 .picker-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 5px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .picker-error {
-    font-size: 12px;
-    color: #ff6b6b; /* Warna error */
-    margin: 0;
-    text-align: right;
-    display: none; /* Sembunyikan pesan error default */
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger);
+  text-align: right;
+  display: none;
 }
 
-/* 4. Penataan Tampilan Kalender Mini */
-
-#picker-calendar-view .calendar-header {
-    margin-bottom: 10px; /* Kurangi margin bawah */
-}
-#picker-calendar-view .calendar-header span {
-    font-size: 1em; /* Sedikit perkecil font bulan & tahun */
-}
-
-#picker-calendar-view .calendar-grid {
-    gap: 2px; /* Perkecil jarak antar tanggal */
-}
-
-#picker-calendar-view .calendar-day {
-    height: 30px; /* Perkecil ukuran sel tanggal */
-    font-size: 0.8em;
-    padding: 5px;
-}
-
-/* Tambahkan style untuk tanggal yang dipilih di kalender mini */
-#picker-calendar-view .calendar-day.selected {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    font-weight: bold;
-}
-
-
-#picker-calendar-view .note-indicator {
-    /* Jika Anda ingin menampilkan indikator di kalender mini juga */
-    bottom: 3px;
-    width: 4px;
-    height: 4px;
-}
-
-/* Keyframe untuk animasi fade-in (opsional, tapi bagus) */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* --- Penataan Indikator Scroll Kustom untuk Editor --- */
-/* Targetkan elemen editor catatan secara spesifik */
-
-#note-content-editor::-webkit-scrollbar {
-  width: 6px; /* Atur lebar scrollbar */
-}
-
-#note-content-editor::-webkit-scrollbar-track {
-  /* Latar belakang track dibuat transparan atau sangat samar */
-  background: transparent;
-  margin: 5px 0; /* Beri sedikit jarak atas-bawah */
-}
-
-#note-content-editor::-webkit-scrollbar-thumb {
-  /* Ini adalah bagian utama dari scrollbar yang bergerak */
-  background-color: var(--primary-color); /* Warna akan mengikuti tema! */
-  border-radius: 10px; /* Membuatnya berbentuk pil */
-  opacity: 0.6; /* Sedikit transparan agar tidak terlalu mencolok */
-  transition: opacity 0.2s;
-}
-
-#note-content-editor::-webkit-scrollbar-thumb:hover {
-  /* Efek saat kursor mouse di atasnya (untuk mode desktop) */
-  opacity: 1;
-}
-
-/* Catatan untuk browser lain seperti Firefox */
-#note-content-editor {
-    scrollbar-width: thin; /* Membuat scrollbar lebih tipis di Firefox */
-    scrollbar-color: var(--primary-color) transparent; /* Thumb dan Track di Firefox */
-}
-/* --- 1. Tampilan Halaman Habits --- */
-
-/* Tombol besar saat halaman habits masih kosong */
-#habits-empty-state {
-    text-align: center;
-    padding-top: 50px;
+/* ================= HABITS ================= */
+.empty-card {
+  padding-top: 28px;
 }
 
 .add-habit-initial-btn {
-    background-color: var(--surface-color);
-    border: 2px dashed var(--primary-color);
-    color: var(--primary-color);
-    border-radius: 12px;
-    padding: 30px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-    width: 80%;
-    margin: auto;
-    transition: background-color 0.2s;
+  appearance: none;
+  width: 100%;
+  padding: 36px 20px;
+  background-color: var(--surface);
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
 }
 
 .add-habit-initial-btn:hover {
-    background-color: var(--pinned-color);
+  background-color: var(--accent-soft);
 }
 
-.add-habit-initial-btn span {
-    font-size: 16px;
-    font-weight: 500;
+.habits-grid-container {
+  display: none;
+  grid-template-columns: minmax(110px, 2fr) repeat(7, minmax(34px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 12px;
 }
 
-/* Wadah untuk Grid Habit (jika sudah ada isi) */
-#habits-grid-container {
-    display: none; /* Awalnya disembunyikan, diaktifkan oleh JS */
-    color: var(--on-surface-color);
+.grid-header-cell,
+.grid-habit-name,
+.grid-data-cell {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
 }
 
-/* --- 2. Tampilan Halaman Form "Tambah Kebiasaan" --- */
-
-/* --- Tambahkan Blok Ini di Akhir CSS Habits --- */
-
-/* Membuat Halaman Form 'Tambah Habit' Menjadi Full-Screen Overlay */
-#add-habit-view {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--background-color);
-    z-index: 2000; /* Sama seperti editor, agar di lapisan paling atas */
-    
-    /* Efek transisi slide dari kanan, sama seperti editor */
-    transform: translateX(100%);
-    transition: transform 0.3s ease-in-out;
-
-    /* Jaga agar header dan main tetap teratur di dalamnya */
-    display: flex;
-    flex-direction: column;
+.grid-header-cell {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-#add-habit-view.active {
-    transform: translateX(0); /* Munculkan ke layar */
+.grid-habit-name {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-/* Pastikan konten form di dalamnya bisa di-scroll jika layarnya kecil */
-#add-habit-view main {
-    overflow-y: auto; /* Tambahkan scroll jika kontennya panjang */
-    flex-grow: 1;     /* Pastikan <main> mengisi sisa ruang */
+.color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
-#back-from-add-habit-btn {
-    background: none; border: none; color: var(--primary-color);
-    font-size: 28px; cursor: pointer; padding: 0 10px 0 0;
+
+.grid-data-cell {
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
+
+.grid-data-cell:hover {
+  background-color: var(--surface-2);
+}
+
+.grid-data-cell.today {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.grid-data-cell .unit {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Form Tambah/Edit Habit */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .form-group label {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary-color);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
 .form-group input[type="text"],
 .form-group textarea {
-    width: 100%;
-    box-sizing: border-box;
-    background-color: var(--surface-color);
-    color: var(--on-surface-color);
-    border: 1px solid var(--surface-color);
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 16px;
-    font-family: 'Poppins', sans-serif;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .form-group input[type="text"]:focus,
 .form-group textarea:focus {
-    outline: none;
-    border-color: var(--primary-color);
+  outline: none;
+  border-color: var(--accent);
 }
 
-/* Penataan Color Picker */
 .color-picker {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .color-option {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    cursor: pointer;
-    border: 3px solid transparent;
-    transition: transform 0.2s, border-color 0.2s;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--swatch);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .color-option.active {
-    border-color: var(--on-surface-color);
-    transform: scale(1.1);
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
 
-/* Penataan Radio Button Kustom */
 .radio-group {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  gap: 8px;
 }
 
 .radio-group input[type="radio"] {
-    display: none; /* Sembunyikan radio button asli */
+  display: none;
 }
 
 .radio-label {
-    padding: 8px 16px;
-    border: 1px solid var(--surface-color);
-    background-color: var(--surface-color);
-    color: var(--on-surface-color);
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.2s;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
 }
 
-/* Ini adalah triknya: style label berdasarkan state radio button */
 .radio-group input[type="radio"]:checked + .radio-label {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
-    border-color: var(--primary-color);
-    font-weight: 600;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-/* Penataan tombol simpan di header */
-#save-habit-btn {
-    font-size: 14px;
-    padding: 6px 18px;
-}
-
-
-/* Kelas utilitas untuk menyembunyikan elemen */
-.hidden {
-    display: none !important;
-}
-
-/* --- Tambahkan di Akhir CSS Habits --- */
-
-#habits-grid-container {
-    display: grid;
-    /* 1 kolom untuk nama, 7 kolom untuk tanggal */
-    grid-template-columns: 2fr repeat(7, 1fr);
-    gap: 5px; /* Jarak antar sel */
-    padding-bottom: 20px;
-}
-
-.grid-header-cell, .grid-habit-name, .grid-data-cell {
-    background-color: var(--surface-color);
-    border-radius: 8px;
-    padding: 10px 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 40px;
-}
-
-.grid-header-cell {
-    flex-direction: column;
-    font-size: 12px;
-    gap: 4px;
-    font-weight: 500;
-    color: var(--text-secondary-color);
-}
-
-.grid-habit-name {
-    justify-content: flex-start;
-    font-weight: 500;
-    text-align: left;
-    gap: 8px;
-    padding-left: 15px;
-}
-
-.color-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.grid-data-cell {
-    flex-direction: column;
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.grid-data-cell:hover {
-    background-color: var(--pinned-color);
-}
-
-.grid-data-cell .unit {
-    font-size: 10px;
-    font-weight: 400;
-    color: var(--text-secondary-color);
-}
-
-/* --- Tambahkan di Akhir CSS Habits --- */
-.grid-data-cell.today {
-    border: 2px solid var(--primary-color);
-    /* Sedikit lebih menonjol */
-    transform: scale(1.05);
-}
-
-/* Lapisan Gelap di Latar Belakang */
-.overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1500; /* Di bawah pop-up, di atas segalanya */
-    opacity: 1;
-    transition: opacity 0.3s ease;
-}
-
-.overlay.hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* Menu Pop-up */
-.add-menu {
-    position: fixed;
-    bottom: 85px; /* Tepat di atas navbar */
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1600; /* Di lapisan paling atas */
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 10px;
-    transition: all 0.3s ease;
-}
-
-.add-menu.hidden {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px);
-    pointer-events: none;
-}
-
-.add-menu button {
-    background: none;
-    border: none;
-    color: var(--on-surface-color);
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-family: 'Poppins', sans-serif;
-    cursor: pointer;
-    text-align: left;
-}
-
-.add-menu button:hover {
-    background-color: var(--pinned-color);
-}
-
-.add-menu button span:first-child {
-    font-size: 24px;
-}
-
-/* --- 1. Tata Letak Halaman Utama --- */
-#habit-detail-view {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--background-color);
-    z-index: 2100; /* Lapisan sedikit di atas editor, untuk keamanan */
-    
-    /* Efek transisi slide dari kanan */
-    transform: translateX(100%);
-    transition: transform 0.3s ease-in-out;
-
-    display: flex;
-    flex-direction: column;
-}
-
-#habit-detail-view.active {
-    transform: translateX(0); /* Munculkan ke layar */
-}
-
-#habit-detail-view main {
-    overflow-y: auto; /* Pastikan konten bisa di-scroll */
-    flex-grow: 1;
-    padding: 20px;
-}
-
-/* Tombol Aksi di Header (Edit & Hapus) */
-.header-action-btn {
-    background: none;
-    border: none;
-    color: var(--on-surface-color);
-    font-size: 24px;
-    cursor: pointer;
-    padding: 5px;
-    margin-left: 10px;
-}
-
-/* --- 2. Kontainer Statistik Streak --- */
+/* Detail Habit & Heatmap */
 .stats-container {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 .stat-item {
-    flex: 1; /* Agar kedua item berbagi ruang secara merata */
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .stat-value {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--primary-color);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  line-height: 1.1;
 }
 
 .stat-label {
-    font-size: 14px;
-    color: var(--text-secondary-color);
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
-/* --- 3. Wadah untuk Heatmap & Catatan --- */
 .heatmap-section,
 .notes-section {
-    margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
-.heatmap-section h3,
-.notes-section h3 {
-    margin: 0 0 15px 0;
-    font-size: 18px;
-    font-weight: 500;
-    border-bottom: 1px solid var(--surface-color);
-    padding-bottom: 10px;
+.heatmap-section h2,
+.notes-section h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
 }
 
 #heatmap-container {
-    /* Nanti akan diisi oleh library heatmap */
-    min-height: 150px; 
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    padding: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-secondary-color);
-    font-style: italic;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px;
 }
 
-.habit-notes-content {
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    padding: 15px;
-    min-height: 50px;
-    line-height: 1.6;
-    font-size: 15px;
-}
-#back-from-habit-detail-btn {
-    background: none; border: none; color: var(--primary-color);
-    font-size: 28px; cursor: pointer; padding: 0 10px 0 0;
-}
-
-/* CSS untuk Heatmap Kustom */
 .heatmap-scroll-wrapper {
-    overflow-x: auto; /* Memungkinkan scroll horizontal */
-    overflow-y: hidden;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    padding-bottom: 12px; /* Memberi ruang untuk scrollbar */
-    -webkit-overflow-scrolling: touch; /* Scroll lebih mulus di mobile */
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .heatmap-month-container {
-    padding-right: 12px; /* Jarak antar bulan */
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 .heatmap-month-label {
-    font-size: 12px;
-    margin-bottom: 5px;
-    color: var(--text-secondary-color);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
 }
 
 .heatmap-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr); /* 7 kolom untuk 7 hari */
-    grid-auto-rows: 1fr;
-    gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
 }
 
 .heatmap-cell {
-    width: 20px; /* Ukuran tetap untuk setiap kotak */
-    height: 20px;
-    background-color: var(--background-secondary-color);
-    border-radius: 3px;
-    position: relative;
-    border: 1px solid rgba(128, 128, 128, 0.2);
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+  position: relative;
 }
 
 .heatmap-cell .tooltip {
-    visibility: hidden;
-    width: 180px;
-    background-color: var(--background-tertiary-color);
-    color: var(--text-primary-color);
-    text-align: center;
-    border-radius: 6px;
-    padding: 5px 0;
-    position: absolute;
-    z-index: 1;
-    bottom: 125%;
-    left: 50%;
-    margin-left: -90px;
-    opacity: 0;
-    transition: opacity 0.3s;
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 10;
+  background-color: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 
 .heatmap-cell:hover .tooltip {
-    visibility: visible;
-    opacity: 2;
+  visibility: visible;
+  opacity: 1;
 }
 
-/* CSS untuk Date Picker Modal */
-.modal-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: none; /* Sembunyi secara default */
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-.modal-container.active {
-    display: flex;
-}
-.modal-overlay {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    /* Menggunakan warna dari tema Anda */
-    background-color: var(--overlay-color, rgba(0, 0, 0, 0.6));
-}
-.picker-panel {
-    /* Menggunakan warna dari tema Anda */
-    background-color: var(--pinned-color);
-    color: var(--text-primary-color);
-    border-radius: 12px;
-    width: 90%;
-    max-width: 300px;
-    z-index: 1001;
-    overflow: hidden;
-    border: 1px solid var(--background-secondary-color);
-}
-.picker-header, .picker-footer {
-    padding: 16px;
-    text-align: center;
-}
-.picker-header h3 {
-    margin: 0;
-}
-.picker-content {
-    display: flex;
-    height: 200px;
-    border-top: 1px solid var(--background-secondary-color);
-    border-bottom: 1px solid var(--background-secondary-color);
-}
-.scroller {
-    flex: 1;
-    overflow-y: auto;
-    text-align: center;
-}
-.scroller .scroll-item {
-    padding: 12px 0;
-    cursor: pointer;
-    color: var(--text-primary-color); /* TAMBAHKAN BARIS INI */
-}
-.scroller .scroll-item.selected {
-    background-color: var(--accent-color);
-    color: white;
-    font-weight: bold;
-}
-.picker-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-.picker-btn {
-    /* Style tombol bisa disesuaikan */
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
-.picker-btn.primary {
-    background-color: var(--accent-color);
-    color: white;
+.habit-notes-content {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 
-/* Penataan untuk Tampilan Baca Checklist (Read-Only) */
-.checklist-readonly {
-    padding: 10px 0;
-}
-.checklist-item-readonly {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 16px;
-    padding: 4px 0;
-}
-.checkbox-readonly {
-    font-size: 20px;
-    font-weight: bold;
-    color: var(--primary-color);
-}
-/* Ganti/Tambahkan style ini di style.css */
-.checklist-item-readonly {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 16px;
-    padding: 4px 0;
+/* ================= CALENDAR & AGENDA ================= */
+.calendar-container {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px;
 }
 
-/* Style untuk checkbox asli di mode baca */
-.readonly-checkbox {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--primary-color); /* Mewarnai centang */
-    cursor: pointer;
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
 }
 
-.checklist-item-readonly.checked label {
-    text-decoration: line-through;
-    color: var(--text-secondary-color);
-}
-#note-content-editor.readonly .codex-editor__redactor {
-    pointer-events: none;
-}
-
-/* Penataan Ulang untuk Daftar Catatan dengan Progress Chart */
-
-#notes-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px; /* Jarak antar elemen */
-    padding: 12px 15px; /* Sedikit padding agar tidak terlalu mepet */
+.month-year-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
 }
 
-#notes-list .note-title {
-    flex-grow: 1; /* Judul akan mengambil ruang sisa */
-    font-size: 18px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.month-year-btn:hover {
+  background-color: var(--surface-2);
+  border-color: var(--line);
 }
 
-#notes-list .note-widget-area {
-    flex-shrink: 0; /* Mencegah area widget menyusut */
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
 }
 
-/* Pastikan CSS untuk .progress-chart sudah ada (dari file awal Anda) */
-.progress-chart {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: conic-gradient(var(--primary-color) 0% var(--progress-percent, 0%), rgba(128, 128, 128, 0.2) 0% 100%);
-}
-.progress-chart::before {
-    content: '';
-    position: absolute;
-    width: 70%;
-    height: 70%;
-    background-color: var(--surface-color);
-    border-radius: 50%;
-    transition: background-color 0.3s;
-}
-.progress-chart span {
-    position: relative;
-    z-index: 1;
-    font-size: 12px;
-    font-weight: 600;
+.calendar-weekdays {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-/* Tambahkan atau ganti style ini di style.css */
+.calendar-day {
+  position: relative;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.calendar-day:hover {
+  background-color: var(--surface-2);
+}
+
+.calendar-day.current-day {
+  color: var(--accent);
+  font-weight: 700;
+  border-color: var(--accent);
+}
+
 .calendar-day.selected {
-    background-color: var(--pinned-color);
-    border: 1px solid var(--primary-color);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 700;
 }
 
-/* === Penataan untuk Halaman Pengaturan === */
+.note-indicator {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
 
+.calendar-day.selected .note-indicator {
+  background-color: var(--accent-ink);
+}
+
+.daily-agenda-container {
+  margin-top: 24px;
+}
+
+#agenda-date-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.agenda-item {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.agenda-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.agenda-item h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.agenda-item p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.agenda-read-more {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ================= SETTINGS ================= */
 .settings-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background-color: var(--surface-color);
-    border-radius: 12px;
-    overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .settings-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--background-color);
-    font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .settings-item:last-child {
-    border-bottom: none;
+  border-bottom: 0;
+}
+
+.settings-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-desc {
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 
 .theme-toggle-button {
-    background-color: var(--background-color);
-    border: none;
-    border-radius: 20px;
-    width: 50px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    cursor: pointer;
+  appearance: none;
+  width: 48px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
-/* === Penataan untuk Tombol dan Halaman Arsip === */
-
-/* Tombol untuk melihat arsip di header utama */
-#archive-view-btn {
-    background: none;
-    border: none;
-    font-size: 24px; /* Sesuaikan ukuran ikon jika perlu */
-    cursor: pointer;
-    color: var(--on-surface-color);
-    padding: 5px;
+/* ================= POPUP MENU & MODALS ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background-color: var(--overlay);
+  transition: opacity 0.2s ease;
 }
 
-/* Tombol kembali dari halaman arsip */
-#back-from-archive-btn {
-    background: none;
-    border: none;
-    color: var(--primary-color);
-    font-size: 28px;
-    cursor: pointer;
-    padding: 0 10px 0 0;
+.add-menu {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--navbar-height) + 14px);
+  transform: translateX(-50%);
+  z-index: 1600;
+  min-width: 210px;
+  padding: 8px;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-/* Pastikan daftar arsip memiliki gaya yang sama dengan daftar catatan */
-#archive-list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
+.add-menu button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
-#archive-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 15px;
-    background-color: var(--surface-color); /* Pastikan ada background */
-    border-radius: 12px; /* Pastikan ada radius */
-    margin-bottom: 15px; /* Beri jarak antar item */
-    cursor: pointer;
-}
-/* Tambahkan style ini di style.css */
-.unarchive-btn {
-    background: none;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-    padding: 5px 15px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.unarchive-btn:hover {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
+.add-menu button:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
-/* Penataan untuk grup header agar konsisten */
-.header-group-left {
-    display: flex;
-    align-items: center;
-    gap: 8px; /* Jarak antara tombol kembali dan judul */
-}
-.header-group-left h1 {
-    margin: 0;
-}
-/* Memastikan tombol kembali di dalam grup ini tidak terlalu besar */
-.header-group-left #back-from-archive-btn {
-    padding: 0;
-}
-
-/* Penataan untuk Tombol Aksi di Halaman Pengaturan */
-.settings-action-btn {
-    background: none;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-    padding: 6px 18px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
+.modal-container {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
-.settings-action-btn:hover {
-    background-color: var(--primary-color);
-    color: var(--on-primary-color);
+.modal-container.active {
+  opacity: 1;
+  pointer-events: auto;
 }
-/* Penataan untuk item pengaturan yang isinya di tengah */
-.settings-item-center {
-    justify-content: center; /* Membuat isinya (tombol Trakteer) berada di tengah */
-    padding-top: 20px;
-    padding-bottom: 20px;
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: var(--overlay);
+}
+
+.picker-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 340px;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.picker-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.picker-header h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.picker-content {
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+}
+
+.scroller {
+  flex: 1;
+  height: 196px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+.scroll-item {
+  padding: 9px 6px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scroll-item:hover {
+  background-color: var(--surface-2);
+}
+
+.scroll-item.selected {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ================= TOAST ================= */
+.toast-container {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--navbar-height) + 18px);
+  transform: translateX(-50%);
+  z-index: 3500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background-color: var(--ink);
+  color: var(--bg);
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+/* ================= TRAKTEER (DIGABUNG) ================= */
+.trakteer-wrapper {
+  margin-top: 18px;
+  padding: 18px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+}
+
+.trakteer-mount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.trakteer-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background-color: #be1e2d;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.18s ease;
+}
+
+.trakteer-fallback-link:hover {
+  opacity: 0.92;
 }
