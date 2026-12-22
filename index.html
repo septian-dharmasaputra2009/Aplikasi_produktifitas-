@@ -1,282 +1,393 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pusat Produktivitas</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@latest"></script>
-	<script type='text/javascript' src='https://edge-cdn.trakteer.id/js/embed/trbtn.min.js?v=14-05-2025'></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pusat Produktivitas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@latest" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@latest" defer></script>
 </head>
-<body>
+<body class="light-mode">
+  <div class="app-container">
+    <!-- HALAMAN: CATATAN -->
+    <section id="page-notes" class="page active" aria-label="Daftar Catatan">
+      <header id="main-list-header" class="app-header">
+        <div class="header-group-left">
+          <h1>Catatan</h1>
+        </div>
+        <div class="header-group-right">
+          <button type="button" id="archive-view-btn" class="icon-btn" title="Lihat Arsip" aria-label="Lihat Arsip">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+              <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+              <path d="M10 12h4"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
 
-    <div class="app-container">
-        <div id="page-notes" class="page active">
-            <header id="main-list-header">
-                <h1>Catatan</h1>
-                  <button id="archive-view-btn" title="Lihat Arsip">📑</button>
-            </header>
-            <main>
-                <div class="search-container">
-                    <input type="search" id="search-input" placeholder="Cari catatan...">
-                </div>
-                <ul id="notes-list"></ul>
-            </main>
+      <main class="page-main">
+        <div class="search-container">
+          <input type="search" id="search-input" placeholder="Cari judul atau isi catatan..." aria-label="Cari catatan" />
         </div>
-        <div id="page-habits" class="page">
-            <header><h1>Habits</h1></header>
-            <main>
-              <div id="habits-empty-state" class="active">
-                <button id="add-habit-initial-btn" class="add-habit-initial-btn">
-                  ➕
-                  <span>Tambahkan Kebiasaan Pertama Anda</span>
-                </button>
-              </div>
-              <div id="habits-grid-container">
-              </div>
-            </main>
-        </div>
-        <div id="page-calendar" class="page">
-          <header><h1>Kalender</h1></header>
-            <main>
-              <div class="calendar-container">
-                <div class="calendar-header">
-                  <button id="prev-month-btn">&lt;</button>
-                  <label for="month-picker-input" id="month-year-display"></label>
-                  <input type="month" id="month-picker-input" style="display: none;">
-                  <button id="next-month-btn">&gt;</button>
-                </div>
-                <div class="calendar-weekdays">
-                  <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-                </div>
-                <div id="calendar-grid" class="calendar-grid">
-                </div>
-              </div>
+        <ul id="notes-list" class="notes-list" aria-live="polite"></ul>
+      </main>
+    </section>
 
-              <div id="daily-agenda-container" class="daily-agenda-container">
-                <h3 id="agenda-date-title">Pilih sebuah tanggal</h3>
-                <div id="agenda-list">
-                </div>
-              </div>
-            </main>
-        </div>
-        <div id="page-settings" class="page">
-    <header><h1>Pengaturan</h1></header>
-    <main>
-        <ul class="settings-list">
-            <li class="settings-item">
-                <span>Mode Gelap</span>
-                <button id="theme-toggle-settings" class="theme-toggle-button"></button>
-            </li>
-            <li class="settings-item">
-              <span>Ekspor Data</span>
-              <button id="export-data-btn" class="settings-action-btn">Ekspor</button>
-            </li>
-            <li class="settings-item">
-              <span>Impor Data</span>
-              <button id="import-data-btn" class="settings-action-btn">Impor</button>
-              <input type="file" id="import-file-input" accept=".json" style="display: none;">
-            </li>
-            <li class="settings-item settings-item-center">
-        <script type='text/javascript'>
-        (function(){
-            var trbtnId = trbtn.init('Belikan saya Eskrim 😋', '#be1e2d', 'https://trakteer.id/Tayeon', 'https://trakteer.id/images/mix/ice-cream.png', '40');
-            trbtn.draw(trbtnId);
-        })();
-        </script>
-            </li>
-        </ul>
-        
-    </main>
-</div>
-    </div>
-    <div id="page-archive" class="page">
-      <header>
-        <div class="editor-header-left">
-          <button id="back-from-archive-btn">&larr;</button>
+    <!-- HALAMAN: ARSIP -->
+    <section id="page-archive" class="page" aria-label="Arsip Catatan">
+      <header class="app-header">
+        <div class="header-group-left">
+          <button type="button" id="back-from-archive-btn" class="icon-btn" aria-label="Kembali ke Catatan">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"></path>
+              <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+          </button>
           <h1>Arsip</h1>
-         </div>
-      </header>
-      <main>
-        <ul id="archive-list"></ul>
-      </main>
-    </div>
-    <div id="editor-view" class="page">
-      <header>
-        <div class="editor-header-left">
-          <button id="back-button">&larr;</button>
         </div>
-        <div class="editor-header-right"><button id="edit-note-button">Edit</button></div>
       </header>
-      <main>
-        <input type="text" id="note-title-input" placeholder="Judul Catatan...">
-        <div id="reminder-container" class="reminder-container"></div>
 
-        <div id="custom-reminder-picker" class="custom-reminder-picker">
+      <main class="page-main">
+        <ul id="archive-list" class="notes-list" aria-live="polite"></ul>
+      </main>
+    </section>
 
-          <div id="picker-initial-view" class="picker-view active">
-              <div class="picker-input-group">
-                <label>Tanggal</label>
-                <button id="open-calendar-btn" class="date-display-btn">
-                  <span>Pilih Tanggal...</span>
-                </button>
-              </div>
-              <div class="picker-input-group">
-                <label for="reminder-time-input">Waktu</label>
-                <input type="time" id="reminder-time-input" value="09:00">
-              </div>
-              <div class="picker-actions">
-                <button id="save-reminder-btn" class="picker-btn primary">Simpan</button>
-                <button id="cancel-reminder-btn" class="picker-btn">Batal</button>
-              </div>
-            <p id="picker-error-msg" class="picker-error"></p>
+    <!-- HALAMAN: HABITS -->
+    <section id="page-habits" class="page" aria-label="Pelacak Kebiasaan">
+      <header class="app-header">
+        <div class="header-group-left">
+          <h1>Habits</h1>
+        </div>
+      </header>
+
+      <main class="page-main">
+        <div id="habits-empty-state" class="empty-card">
+          <button type="button" id="add-habit-initial-btn" class="add-habit-initial-btn">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            <span>Tambahkan Kebiasaan Pertama Anda</span>
+          </button>
+        </div>
+        <div id="habits-grid-container" class="habits-grid-container"></div>
+      </main>
+    </section>
+
+    <!-- HALAMAN: KALENDER -->
+    <section id="page-calendar" class="page" aria-label="Kalender dan Agenda">
+      <header class="app-header">
+        <div class="header-group-left">
+          <h1>Kalender</h1>
+        </div>
+      </header>
+
+      <main class="page-main">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <button type="button" id="prev-month-btn" class="icon-btn" aria-label="Bulan sebelumnya">&lsaquo;</button>
+            <button type="button" id="month-year-display" class="month-year-btn" aria-label="Pilih bulan dan tahun"></button>
+            <button type="button" id="next-month-btn" class="icon-btn" aria-label="Bulan berikutnya">&rsaquo;</button>
           </div>
-
-          <div id="picker-calendar-view" class="picker-view">
-            <div class="calendar-header">
-              <button id="picker-prev-month-btn">&lt;</button>
-              <span id="picker-month-year-display">Agustus 2025</span>
-              <button id="picker-next-month-btn">&gt;</button>
-            </div>
-            <div class="calendar-weekdays">
+          <div class="calendar-weekdays" aria-hidden="true">
             <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-            </div>
-            <div id="picker-calendar-grid" class="calendar-grid">
-             </div>
-            <div class="picker-actions">
-              <button id="confirm-date-btn" class="picker-btn primary">Pilih Tanggal</button>
-            </div>
           </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
 
-        </div>
-        <div id="note-content-editor"></div>
+        <section id="daily-agenda-container" class="daily-agenda-container" aria-live="polite">
+          <h2 id="agenda-date-title">Pilih sebuah tanggal</h2>
+          <div id="agenda-list"></div>
+        </section>
       </main>
-    </div>
-    <div id="add-habit-view" class="page">
-      <header>
-        <div class="editor-header-left">
-          <button id="back-from-add-habit-btn">&larr;</button>
-        </div>
-        <h1>Kebiasaan Baru</h1>
-        <div class="editor-header-right">
-          <button id="save-habit-btn" class="picker-btn primary">Simpan</button>
+    </section>
+
+    <!-- HALAMAN: PENGATURAN -->
+    <section id="page-settings" class="page" aria-label="Pengaturan">
+      <header class="app-header">
+        <div class="header-group-left">
+          <h1>Pengaturan</h1>
         </div>
       </header>
-      <main>
+
+      <main class="page-main">
+        <ul class="settings-list">
+          <li class="settings-item">
+            <div class="settings-meta">
+              <span class="settings-title">Tema Tampilan</span>
+              <span class="settings-desc">Beralih antara Warm Paper dan mode gelap</span>
+            </div>
+            <button type="button" id="theme-toggle-settings" class="theme-toggle-button" aria-label="Ubah tema tampilan"></button>
+          </li>
+          <li class="settings-item">
+            <div class="settings-meta">
+              <span class="settings-title">Ekspor Data</span>
+              <span class="settings-desc">Unduh cadangan catatan dan habits (JSON)</span>
+            </div>
+            <button type="button" id="export-data-btn" class="settings-action-btn">Ekspor</button>
+          </li>
+          <li class="settings-item">
+            <div class="settings-meta">
+              <span class="settings-title">Impor Data</span>
+              <span class="settings-desc">Gabungkan atau ganti data dari file backup</span>
+            </div>
+            <button type="button" id="import-data-btn" class="settings-action-btn">Impor</button>
+            <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+          </li>
+        </ul>
+
+        <div id="trakteer-wrapper" class="trakteer-wrapper" aria-label="Dukungan">
+          <div id="trakteer-mount" class="trakteer-mount"></div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- OVERLAY: EDITOR CATATAN -->
+  <section id="editor-view" class="overlay-page" aria-label="Editor Catatan">
+    <header class="app-header">
+      <div class="header-group-left">
+        <button type="button" id="back-button" class="icon-btn" aria-label="Simpan dan kembali">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="header-group-right">
+        <button type="button" id="edit-note-button" class="pill-btn">Edit</button>
+      </div>
+    </header>
+
+    <main class="page-main editor-main">
+      <input type="text" id="note-title-input" placeholder="Judul Catatan..." aria-label="Judul catatan" />
+      <div id="reminder-container" class="reminder-container"></div>
+
+      <div id="custom-reminder-picker" class="custom-reminder-picker">
+        <div id="picker-initial-view" class="picker-view active">
+          <div class="picker-input-group">
+            <label for="open-calendar-btn">Tanggal</label>
+            <button type="button" id="open-calendar-btn" class="date-display-btn">
+              <span>Pilih Tanggal...</span>
+            </button>
+          </div>
+          <div class="picker-input-group">
+            <label for="reminder-time-input">Waktu</label>
+            <input type="time" id="reminder-time-input" value="09:00" />
+          </div>
+          <div class="picker-actions">
+            <button type="button" id="cancel-reminder-btn" class="picker-btn">Batal</button>
+            <button type="button" id="save-reminder-btn" class="picker-btn primary">Simpan</button>
+          </div>
+          <p id="picker-error-msg" class="picker-error" role="alert"></p>
+        </div>
+
+        <div id="picker-calendar-view" class="picker-view">
+          <div class="calendar-header">
+            <button type="button" id="picker-prev-month-btn" class="icon-btn" aria-label="Bulan sebelumnya">&lsaquo;</button>
+            <span id="picker-month-year-display"></span>
+            <button type="button" id="picker-next-month-btn" class="icon-btn" aria-label="Bulan berikutnya">&rsaquo;</button>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="picker-calendar-grid" class="calendar-grid"></div>
+          <div class="picker-actions">
+            <button type="button" id="confirm-date-btn" class="picker-btn primary">Pilih Tanggal</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="note-content-editor" class="note-content-editor"></div>
+    </main>
+  </section>
+
+  <!-- OVERLAY: TAMBAH / EDIT HABIT -->
+  <section id="add-habit-view" class="overlay-page" aria-label="Form Kebiasaan">
+    <header class="app-header">
+      <div class="header-group-left">
+        <button type="button" id="back-from-add-habit-btn" class="icon-btn" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 id="add-habit-title">Kebiasaan Baru</h1>
+      </div>
+      <div class="header-group-right">
+        <button type="button" id="save-habit-btn" class="picker-btn primary">Simpan</button>
+      </div>
+    </header>
+
+    <main class="page-main form-stack">
       <div class="form-group">
         <label for="add-habit-name">Nama Kebiasaan</label>
-        <input type="text" id="add-habit-name" placeholder="Contoh: Membaca Buku">
+        <input type="text" id="add-habit-name" placeholder="Contoh: Membaca Buku" />
       </div>
 
       <div class="form-group">
         <label>Pilih Warna</label>
-        <div id="color-picker" class="color-picker">
-            <span class="color-option active" data-color="#6200ee" style="background-color:#6200ee;"></span>
-            <span class="color-option" data-color="#e91e63" style="background-color:#e91e63;"></span>
-            <span class="color-option" data-color="#ff9800" style="background-color:#ff9800;"></span>
-            <span class="color-option" data-color="#4caf50" style="background-color:#4caf50;"></span>
-            <span class="color-option" data-color="#2196f3" style="background-color:#2196f3;"></span>
-            <span class="color-option" data-color="#673ab7" style="background-color:#673ab7;"></span>
+        <div id="color-picker" class="color-picker" role="group" aria-label="Pilih warna habit">
+          <button type="button" class="color-option active" data-color="#b4532a" style="--swatch:#b4532a" aria-label="Terracotta"></button>
+          <button type="button" class="color-option" data-color="#3f6a54" style="--swatch:#3f6a54" aria-label="Forest Sage"></button>
+          <button type="button" class="color-option" data-color="#34568b" style="--swatch:#34568b" aria-label="Muted Cobalt"></button>
+          <button type="button" class="color-option" data-color="#9a6b25" style="--swatch:#9a6b25" aria-label="Ochre"></button>
+          <button type="button" class="color-option" data-color="#8b4254" style="--swatch:#8b4254" aria-label="Berry Slate"></button>
+          <button type="button" class="color-option" data-color="#5c5346" style="--swatch:#5c5346" aria-label="Warm Charcoal"></button>
         </div>
       </div>
 
       <div class="form-group">
         <label>Tipe Pelacakan</label>
         <div class="radio-group">
-            <input type="radio" id="type-yesno" name="habit-type" value="yesno" checked>
-            <label for="type-yesno" class="radio-label">Ya / Tidak</label>
-            
-            <input type="radio" id="type-quant" name="habit-type" value="quantifiable">
-            <label for="type-quant" class="radio-label">Kuantitatif</label>
+          <input type="radio" id="type-yesno" name="habit-type" value="yesno" checked />
+          <label for="type-yesno" class="radio-label">Ya / Tidak</label>
+
+          <input type="radio" id="type-quant" name="habit-type" value="quantifiable" />
+          <label for="type-quant" class="radio-label">Kuantitatif</label>
         </div>
       </div>
 
       <div id="quant-options" class="form-group hidden">
-        <label for="add-habit-unit">Satuan (Contoh: halaman, menit, km)</label>
-        <input type="text" id="add-habit-unit" placeholder="Tulis satuan di sini...">
+        <label for="add-habit-unit">Satuan (halaman, menit, km)</label>
+        <input type="text" id="add-habit-unit" placeholder="Tulis satuan di sini..." />
       </div>
 
       <div class="form-group">
         <label for="add-habit-notes">Catatan (Opsional)</label>
         <textarea id="add-habit-notes" rows="3" placeholder="Tulis detail atau motivasi pribadi..."></textarea>
       </div>
-      </main>
-    </div>
-    <div id="habit-detail-view" class="page">
-      <header>
-        <div class="editor-header-left">
-          <button id="back-from-habit-detail-btn">&larr;</button>
-        </div>
-        <h1 id="habit-detail-title">Nama Habit</h1>
-        <div class="editor-header-right">
-          <button id="edit-habit-btn" class="header-action-btn">✏️</button>
-          <button id="delete-habit-btn" class="header-action-btn">🗑️</button>
-        </div>
-      </header>
-      <main>
-        <div class="stats-container">
-          <div class="stat-item">
-            <span id="current-streak-value" class="stat-value">0</span>
-            <span class="stat-label">🔥 Runtutan Saat Ini</span>
-          </div>
-          <div class="stat-item">
-            <span id="best-streak-value" class="stat-value">0</span>
-            <span class="stat-label">🏆 Rekor Runtutan</span>
-          </div>
-        </div>
+    </main>
+  </section>
 
-        <div class="heatmap-section">
-          <h3>Aktivitas Tahunan</h3>
-          <div id="heatmap-container"></div>
-        </div>
-
-        <div class="notes-section">
-          <h3>Catatan</h3>
-          <div id="habit-detail-notes" class="habit-notes-content">
-            </div>
-        </div>
-      </main>
-    </div>
-    
-    <nav class="bottom-navbar">
-        <button data-page="notes" class="nav-button active">📗</button>
-        <button data-page="habits" class="nav-button">📘</button>
-        <button id="main-add-button" class="nav-button-add">+</button>
-        <button data-page="calendar" class="nav-button">📅</button>
-        <button data-page="settings" class="nav-button">⚙️</button>
-    </nav>
-    <div id="add-menu-overlay" class="overlay hidden"></div>
-    <div id="add-menu-popup" class="add-menu hidden">
-        <button id="add-menu-habit-btn">
-            <span>📘</span>
-            <span>Tambah Habit</span>
+  <!-- OVERLAY: DETAIL HABIT -->
+  <section id="habit-detail-view" class="overlay-page" aria-label="Detail Kebiasaan">
+    <header class="app-header">
+      <div class="header-group-left">
+        <button type="button" id="back-from-habit-detail-btn" class="icon-btn" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
         </button>
-        <button id="add-menu-note-btn">
-            <span>📗</span>
-            <span>Tambah Catatan</span>
+        <h1 id="habit-detail-title">Detail Habit</h1>
+      </div>
+      <div class="header-group-right">
+        <button type="button" id="edit-habit-btn" class="icon-btn" title="Edit Habit" aria-label="Edit Habit">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
         </button>
-    </div>
-    <div id="date-picker-modal" class="modal-container">
-        <div class="modal-overlay"></div>
-        <div class="picker-panel">
-            <div class="picker-header">
-                <h3>Pilih Bulan & Tahun</h3>
-            </div>
-            <div class="picker-content">
-                <div id="month-scroller" class="scroller">
-                    </div>
-                <div id="year-scroller" class="scroller">
-                    </div>
-            </div>
-            <div class="picker-footer">
-                <button id="cancel-picker-btn" class="picker-btn">Batal</button>
-                <button id="select-picker-btn" class="picker-btn primary">Pilih</button>
-            </div>
-        </div>
-    </div>
-    
+        <button type="button" id="delete-habit-btn" class="icon-btn danger-icon" title="Hapus Habit" aria-label="Hapus Habit">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
 
-    <script src="script2.js"></script>
+    <main class="page-main">
+      <div class="stats-container">
+        <div class="stat-item">
+          <span id="current-streak-value" class="stat-value">0</span>
+          <span class="stat-label">Runtutan Saat Ini</span>
+        </div>
+        <div class="stat-item">
+          <span id="best-streak-value" class="stat-value">0</span>
+          <span class="stat-label">Rekor Runtutan</span>
+        </div>
+      </div>
+
+      <section class="heatmap-section">
+        <h2>Aktivitas Tahunan</h2>
+        <div id="heatmap-container"></div>
+      </section>
+
+      <section class="notes-section">
+        <h2>Catatan</h2>
+        <div id="habit-detail-notes" class="habit-notes-content"></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- BOTTOM NAVBAR -->
+  <nav class="bottom-navbar" aria-label="Navigasi utama">
+    <button type="button" data-page="notes" class="nav-button active" aria-label="Catatan">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <path d="M14 2v6h6"></path>
+        <path d="M8 13h8"></path>
+        <path d="M8 17h5"></path>
+      </svg>
+      <span>Catatan</span>
+    </button>
+    <button type="button" data-page="habits" class="nav-button" aria-label="Habits">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+      <span>Habits</span>
+    </button>
+    <button type="button" id="main-add-button" class="nav-button-add" aria-label="Tambah baru">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+      </svg>
+    </button>
+    <button type="button" data-page="calendar" class="nav-button" aria-label="Kalender">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <path d="M16 2v4"></path>
+        <path d="M8 2v4"></path>
+        <path d="M3 10h18"></path>
+      </svg>
+      <span>Kalender</span>
+    </button>
+    <button type="button" data-page="settings" class="nav-button" aria-label="Pengaturan">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+      </svg>
+      <span>Setelan</span>
+    </button>
+  </nav>
+
+  <!-- POPUP MENU TAMBAH -->
+  <div id="add-menu-overlay" class="overlay hidden"></div>
+  <div id="add-menu-popup" class="add-menu hidden" role="menu">
+    <button type="button" id="add-menu-note-btn" role="menuitem">Tambah Catatan</button>
+    <button type="button" id="add-menu-habit-btn" role="menuitem">Tambah Habit</button>
+  </div>
+
+  <!-- MODAL PILIH BULAN & TAHUN -->
+  <div id="date-picker-modal" class="modal-container" role="dialog" aria-modal="true" aria-labelledby="date-picker-title">
+    <div class="modal-overlay"></div>
+    <div class="picker-panel">
+      <div class="picker-header">
+        <h3 id="date-picker-title">Pilih Bulan &amp; Tahun</h3>
+      </div>
+      <div class="picker-content">
+        <div id="month-scroller" class="scroller"></div>
+        <div id="year-scroller" class="scroller"></div>
+      </div>
+      <div class="picker-footer">
+        <button type="button" id="cancel-picker-btn" class="picker-btn">Batal</button>
+        <button type="button" id="select-picker-btn" class="picker-btn primary">Pilih</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
