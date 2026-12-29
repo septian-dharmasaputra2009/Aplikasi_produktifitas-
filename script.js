@@ -149,17 +149,159 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function extractNoteText(note) {
     if (!note || !note.content || !Array.isArray(note.content.blocks)) return '';
-    return note.content.blocks
-      .map((block) => {
-        if (!block || !block.data) return '';
-        if (block.type === 'paragraph') return block.data.text || '';
-        if (block.type === 'checklist' && Array.isArray(block.data.items)) {
-          return block.data.items.map((item) => item.text || '').join(' ');
-        }
-        return '';
-      })
-      .join(' ')
-      .replace(/<[^>]*>/g, ' ');
+    return plainText(note.content.blocks
+      .map((block) => block?.type === 'checklist'
+        ? (block.data?.items || []).map((i) => i.text || '').join(' ')
+        : block?.data?.text || '')
+      .join(' '));
+  }
+
+  let autoSaveTimer = null;
+
+  function cleanInline(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html || '');
+    const map = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u' };
+    const walk = (node) => [...node.childNodes].map((n) => {
+      if (n.nodeType === 3) return escapeHtml(n.textContent);
+      if (n.nodeName === 'BR') return '<br>';
+      if (n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return '';
+      const tag = map[n.nodeName];
+      return tag ? `<${tag}>${walk(n)}</${tag}>` : walk(n);
+    }).join('');
+    return walk(t.content).replace(/<br>$/, '');
+  }
+
+  function plainText(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html || '').replace(/<br>/g, ' ');
+    return t.content.textContent;
+  }
+
+  function serializeEditor() {
+    const blocks = [];
+    let loose = '';
+    const para = (text) => blocks.push({ type: 'paragraph', data: { text } });
+    const flush = () => { if (loose) para(cleanInline(loose)); loose = ''; };
+    const walk = (parent) => parent.childNodes.forEach((n) => {
+      if (n.nodeName !== 'DIV' && n.nodeName !== 'P') {
+        loose += n.nodeType === 3 ? escapeHtml(n.textContent) : n.outerHTML || '';
+        return;
+      }
+      flush();
+      if (n.querySelector('div,p')) return walk(n);
+      const text = cleanInline(n.innerHTML);
+      if (!n.classList.contains('todo')) return para(text);
+      let last = blocks[blocks.length - 1];
+      if (!last || last.type !== 'checklist') blocks.push((last = { type: 'checklist', data: { items: [] } }));
+      last.data.items.push({ text, checked: n.dataset.checked === '1' });
+    });
+    walk(ui.noteContentEditor);
+    flush();
+    if (blocks.every((b) => b.type === 'paragraph' && !b.data.text)) blocks.length = 0;
+    return { blocks };
+  }
+
+  function autoSave() {
+    clearTimeout(autoSaveTimer);
+    if (!ui.editorView.classList.contains('active')) return;
+    notesService.saveNote(ui.noteTitleInput.value, serializeEditor());
+  }
+
+  function scheduleSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(autoSave, 500);
+  }
+
+  function currentLine() {
+    let n = window.getSelection().anchorNode;
+    while (n && n !== ui.noteContentEditor) {
+      if (n.nodeName === 'DIV') return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+
+  function setupEditor() {
+    const box = ui.noteContentEditor;
+    const bar = document.getElementById('format-bar');
+    document.execCommand('defaultParagraphSeparator', false, 'div');
+    bar.addEventListener('mousedown', (e) => e.preventDefault());
+    bar.addEventListener('click', (e) => {
+      const cmd = e.target.closest('button')?.dataset.cmd;
+      if (!cmd) return;
+      const sel = window.getSelection();
+      if (!box.contains(sel.anchorNode)) {
+        box.focus();
+        sel.selectAllChildren(box);
+        sel.collapseToEnd();
+      }
+      if (cmd === 'todo' || cmd === 'plain') {
+        if (!currentLine()) document.execCommand('formatBlock', false, 'div');
+        const range = sel.getRangeAt(0);
+        const lines = [...box.querySelectorAll('div')].filter((d) => range.intersectsNode(d) && !d.querySelector('div'));
+        if (!lines.length && currentLine()) lines.push(currentLine());
+        const on = cmd === 'todo' && !lines.every((d) => d.classList.contains('todo'));
+        lines.forEach((d) => {
+          d.classList.toggle('todo', on);
+          if (!on) delete d.dataset.checked;
+        });
+        if (cmd === 'plain') document.execCommand('removeFormat');
+      } else {
+        document.execCommand(cmd);
+      }
+      scheduleSave();
+    });
+
+    box.addEventListener('beforeinput', (e) => {
+      const line = currentLine();
+      if (!line || !line.classList.contains('todo')) return;
+      const sel = window.getSelection();
+      let atStart = false;
+      if (sel.isCollapsed) {
+        const r = document.createRange();
+        r.selectNodeContents(line);
+        r.setEnd(sel.anchorNode, sel.anchorOffset);
+        atStart = r.toString() === '';
+      }
+      const emptyEnter = e.inputType === 'insertParagraph' && !line.textContent;
+      if (emptyEnter || (e.inputType === 'deleteContentBackward' && atStart)) {
+        e.preventDefault();
+        line.classList.remove('todo');
+        delete line.dataset.checked;
+        scheduleSave();
+      }
+    });
+
+    box.addEventListener('input', (e) => {
+      if (box.firstChild && box.firstChild.nodeType === 3) document.execCommand('formatBlock', false, 'div');
+      const line = currentLine();
+      if (e.inputType === 'insertParagraph' && line?.classList.contains('todo')) {
+        const prev = line.previousElementSibling;
+        if (prev && !prev.textContent && prev.dataset.checked) line.dataset.checked = '1';
+        else delete line.dataset.checked;
+        if (prev && !prev.textContent) delete prev.dataset.checked;
+      }
+      scheduleSave();
+    });
+
+    box.addEventListener('click', (e) => {
+      const line = e.target.closest('.todo');
+      if (!line || e.clientX - line.getBoundingClientRect().left > 30) return;
+      if (line.dataset.checked) delete line.dataset.checked;
+      else line.dataset.checked = '1';
+      box.blur();
+      scheduleSave();
+    });
+
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    });
+
+    ui.noteTitleInput.addEventListener('input', scheduleSave);
+    window.addEventListener('pagehide', autoSave);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) autoSave(); });
   }
 
   // =================================================================
@@ -360,8 +502,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         state.notes.push(newNote);
         state.currentNoteId = newNote.id;
+        state.tempReminderDate = null;
       }
-      state.tempReminderDate = null;
       storageService.saveData();
     },
 
@@ -617,7 +759,7 @@ document.addEventListener('DOMContentLoaded', () => {
       deleteBtn.className = 'delete-note-btn';
       deleteBtn.title = isArchive ? 'Hapus permanen' : 'Arsipkan catatan';
       deleteBtn.setAttribute('aria-label', deleteBtn.title);
-      deleteBtn.innerHTML = '&times;';
+      deleteBtn.innerHTML = isArchive ? '&times;' : ui.archiveViewBtn.innerHTML;
       deleteBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (isArchive) {
@@ -685,42 +827,28 @@ document.addEventListener('DOMContentLoaded', () => {
     },
 
     destroyEditor() {
-      if (editorInstance && typeof editorInstance.destroy === 'function') {
-        try {
-          editorInstance.destroy();
-        } catch (err) {
-          console.warn('Editor destroy warning:', err);
-        }
-      }
+      clearTimeout(autoSaveTimer);
       editorInstance = null;
     },
 
-    mountEditorJs(data = {}) {
-      this.destroyEditor();
-      ui.noteContentEditor.innerHTML = '';
-
-      if (typeof EditorJS === 'undefined') {
-        ui.noteContentEditor.innerHTML = '<p class="empty-state">Editor tidak dapat dimuat saat ini.</p>';
-        return;
-      }
-
-      const tools = {};
-      if (typeof Checklist !== 'undefined') {
-        tools.checklist = { class: Checklist, inlineToolbar: true };
-      }
-
-      editorInstance = new EditorJS({
-        holder: 'note-content-editor',
-        tools,
-        data: data && Array.isArray(data.blocks) ? data : { blocks: [] },
-        autofocus: true,
-      });
+    mountEditor(data, focus) {
+      const box = ui.noteContentEditor;
+      const blocks = data && Array.isArray(data.blocks) ? data.blocks : [];
+      box.innerHTML = blocks.map((b) => {
+        if (b.type === 'checklist') {
+          return (b.data?.items || []).map((i) =>
+            `<div class="todo"${i.checked ? ' data-checked="1"' : ''}>${cleanInline(i.text) || '<br>'}</div>`).join('');
+        }
+        return `<div>${cleanInline(b.data?.text) || '<br>'}</div>`;
+      }).join('') || '<div><br></div>';
+      editorInstance = { save: async () => serializeEditor() };
+      if (focus) box.focus();
     },
 
     openNoteEditor(note = null, { startInEdit = false } = {}) {
       state.currentNoteId = note ? note.id : null;
       state.tempReminderDate = null;
-      state.isEditingNote = Boolean(startInEdit || !note);
+      state.isEditingNote = true;
 
       ui.noteTitleInput.value = note ? note.title : '';
       ui.noteTitleInput.readOnly = !state.isEditingNote;
@@ -728,14 +856,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ui.customReminderPicker.classList.remove('active');
       ui.reminderContainer.style.display = 'block';
 
-      if (state.isEditingNote) {
-        this.mountEditorJs(note ? note.content : { blocks: [] });
-      } else {
-        this.destroyEditor();
-        ui.noteContentEditor.innerHTML = note
-          ? this.renderNoteContentAsHtml(note.content)
-          : '<p class="empty-state">Catatan kosong.</p>';
-      }
+      this.mountEditor(note ? note.content : null, !note);
 
       this.renderReminderUI(note);
       this.showOverlay(ui.editorView);
@@ -803,6 +924,12 @@ document.addEventListener('DOMContentLoaded', () => {
           chip.dataset.action = 'edit-reminder';
         }
         ui.reminderContainer.appendChild(chip);
+        const cal = document.createElement('button');
+        cal.type = 'button';
+        cal.className = 'add-reminder-btn';
+        cal.dataset.action = 'to-calendar';
+        cal.textContent = 'Tambahkan ke Kalender HP';
+        ui.reminderContainer.appendChild(cal);
       } else if (state.isEditingNote) {
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
@@ -1255,7 +1382,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!target) return;
     const action = target.dataset.action;
 
-    if (action === 'add-reminder' || action === 'edit-reminder') {
+    if (action === 'to-calendar') {
+      openPhoneCalendar();
+    } else if (action === 'add-reminder' || action === 'edit-reminder') {
       uiManager.toggleReminderPicker(true);
     } else if (action === 'remove-reminder') {
       notesService.setReminder(null);
@@ -1264,6 +1393,23 @@ document.addEventListener('DOMContentLoaded', () => {
       uiManager.renderCalendar();
       uiManager.showToast('Pengingat dihapus.');
     }
+  }
+
+  function openPhoneCalendar() {
+    autoSave();
+    const note = state.currentNoteId ? notesService.getNoteById(state.currentNoteId) : null;
+    const start = new Date(note ? note.reminderTimestamp : state.tempReminderDate);
+    const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const query = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: ui.noteTitleInput.value.trim() || 'Pengingat catatan',
+      dates: `${stamp(start)}/${stamp(new Date(start.getTime() + 30 * 60000))}`,
+    });
+    const link = document.createElement('a');
+    link.href = `https://calendar.google.com/calendar/render?${query}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.click();
   }
 
   function handleSaveReminder() {
@@ -1374,7 +1520,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     ui.archiveViewBtn?.addEventListener('click', () => {
-      notesService.archiveExpiredNotes();
+      
       uiManager.navigateToPage('archive');
     });
     ui.backFromArchiveBtn?.addEventListener('click', () => {
@@ -1386,6 +1532,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ui.notesList?.addEventListener('mouseup', handleNotePressEnd);
     ui.notesList?.addEventListener('mouseleave', handleNotePressEnd);
     ui.notesList?.addEventListener('touchstart', handleNotePressStart, { passive: true });
+    ui.notesList?.addEventListener('touchmove', handleNotePressEnd, { passive: true });
     ui.notesList?.addEventListener('touchend', handleNotePressEnd);
 
     ui.backButton?.addEventListener('click', handleSaveNoteAndBack);
@@ -1420,10 +1567,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ui.saveReminderBtn?.addEventListener('click', handleSaveReminder);
     ui.openCalendarBtn?.addEventListener('click', () => uiManager.switchToPickerView('calendar'));
     ui.pickerPrevMonthBtn?.addEventListener('click', () => {
+      state.pickerCalendarDate.setDate(1);
       state.pickerCalendarDate.setMonth(state.pickerCalendarDate.getMonth() - 1);
       uiManager.renderPickerCalendar();
     });
     ui.pickerNextMonthBtn?.addEventListener('click', () => {
+      state.pickerCalendarDate.setDate(1);
       state.pickerCalendarDate.setMonth(state.pickerCalendarDate.getMonth() + 1);
       uiManager.renderPickerCalendar();
     });
@@ -1444,10 +1593,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     ui.prevMonthBtn?.addEventListener('click', () => {
+      state.calendarDate.setDate(1);
       state.calendarDate.setMonth(state.calendarDate.getMonth() - 1);
       uiManager.renderCalendar();
     });
     ui.nextMonthBtn?.addEventListener('click', () => {
+      state.calendarDate.setDate(1);
       state.calendarDate.setMonth(state.calendarDate.getMonth() + 1);
       uiManager.renderCalendar();
     });
@@ -1546,8 +1697,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // INITIALIZATION
   // =================================================================
   storageService.loadData();
-  notesService.archiveExpiredNotes();
+  
   setupEventListeners();
+  setupEditor();
 
   const savedTheme = localStorage.getItem('theme') || 'light';
   uiManager.applyTheme(savedTheme);
