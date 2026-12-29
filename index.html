@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@latest" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@latest" defer></script>
 </head>
 <body class="light-mode">
   <div class="app-container">
@@ -40,7 +38,7 @@
 
     <!-- HALAMAN: ARSIP -->
     <section id="page-archive" class="page" aria-label="Arsip Catatan">
-      <header class="app-header">
+      <header class="app-header compact">
         <div class="header-group-left">
           <button type="button" id="back-from-archive-btn" class="icon-btn" aria-label="Kembali ke Catatan">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -150,22 +148,17 @@
 
   <!-- OVERLAY: EDITOR CATATAN -->
   <section id="editor-view" class="overlay-page" aria-label="Editor Catatan">
-    <header class="app-header">
-      <div class="header-group-left">
+    <main class="page-main editor-main">
+      <div class="title-row">
         <button type="button" id="back-button" class="icon-btn" aria-label="Simpan dan kembali">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 12H5"></path>
             <path d="M12 19l-7-7 7-7"></path>
           </svg>
         </button>
+        <input type="text" id="note-title-input" placeholder="Judul Catatan..." aria-label="Judul catatan" />
+        <button type="button" id="edit-note-button" class="pill-btn hidden">Edit</button>
       </div>
-      <div class="header-group-right">
-        <button type="button" id="edit-note-button" class="pill-btn">Edit</button>
-      </div>
-    </header>
-
-    <main class="page-main editor-main">
-      <input type="text" id="note-title-input" placeholder="Judul Catatan..." aria-label="Judul catatan" />
       <div id="reminder-container" class="reminder-container"></div>
 
       <div id="custom-reminder-picker" class="custom-reminder-picker">
@@ -203,8 +196,15 @@
         </div>
       </div>
 
-      <div id="note-content-editor" class="note-content-editor"></div>
+      <div id="note-content-editor" class="note-content-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi catatan" data-placeholder="Tulis catatan..."></div>
     </main>
+    <div id="format-bar" class="format-bar" role="toolbar" aria-label="Format teks">
+      <button type="button" data-cmd="plain">Teks</button>
+      <button type="button" data-cmd="bold" aria-label="Tebal"><b>B</b></button>
+      <button type="button" data-cmd="italic" aria-label="Miring"><i>I</i></button>
+      <button type="button" data-cmd="underline" aria-label="Garis bawah"><u>U</u></button>
+      <button type="button" data-cmd="todo">☑ Ceklis</button>
+    </div>
   </section>
 
   <!-- OVERLAY: TAMBAH / EDIT HABIT -->
