@@ -222,6 +222,67 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
+  let past = [];
+  let future = [];
+  let historyTimer = null;
+  let lastTap = 0;
+
+  function setEditMode(on) {
+    state.isEditingNote = on;
+    ui.noteContentEditor.contentEditable = on ? 'true' : 'false';
+    ui.noteTitleInput.readOnly = !on;
+    document.getElementById('format-bar').classList.toggle('hidden', !on);
+  }
+
+  function resetHistory() {
+    clearTimeout(historyTimer);
+    past = [ui.noteContentEditor.innerHTML];
+    future = [];
+  }
+
+  function record() {
+    clearTimeout(historyTimer);
+    const now = ui.noteContentEditor.innerHTML;
+    if (now === past[past.length - 1]) return;
+    past.push(now);
+    if (past.length > 100) past.shift();
+    future = [];
+  }
+
+  function stepHistory(back) {
+    record();
+    if (back && past.length > 1) future.push(past.pop());
+    else if (!back && future.length) past.push(future.pop());
+    else return;
+    const box = ui.noteContentEditor;
+    box.innerHTML = past[past.length - 1];
+    box.focus();
+    const sel = window.getSelection();
+    sel.selectAllChildren(box.lastElementChild || box);
+    sel.collapseToEnd();
+    scheduleSave();
+  }
+
+  function exportTxt() {
+    const decode = (html) => {
+      const t = document.createElement('template');
+      t.innerHTML = String(html || '').replace(/<br>/g, '\n');
+      return t.content.textContent;
+    };
+    const lines = serializeEditor().blocks.flatMap((b) => b.type === 'checklist'
+      ? b.data.items.map((i) => `* ${decode(i.text)}`)
+      : [decode(b.data.text)]);
+    const title = ui.noteTitleInput.value.trim() || 'Tanpa Judul';
+    const file = new Blob([[title, '', ...lines].join('\r\n')], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 80)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   function setupEditor() {
     const box = ui.noteContentEditor;
     const bar = document.getElementById('format-bar');
@@ -230,6 +291,8 @@ document.addEventListener('DOMContentLoaded', () => {
     bar.addEventListener('click', (e) => {
       const cmd = e.target.closest('button')?.dataset.cmd;
       if (!cmd) return;
+      if (cmd === 'undo' || cmd === 'redo') return stepHistory(cmd === 'undo');
+      record();
       const sel = window.getSelection();
       if (!box.contains(sel.anchorNode)) {
         box.focus();
@@ -250,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         document.execCommand(cmd);
       }
+      record();
       scheduleSave();
     });
 
@@ -282,16 +346,35 @@ document.addEventListener('DOMContentLoaded', () => {
         else delete line.dataset.checked;
         if (prev && !prev.textContent) delete prev.dataset.checked;
       }
+      clearTimeout(historyTimer);
+      historyTimer = setTimeout(record, 300);
       scheduleSave();
     });
 
     box.addEventListener('click', (e) => {
       const line = e.target.closest('.todo');
-      if (!line || e.clientX - line.getBoundingClientRect().left > 30) return;
+      if (!line || e.clientX - line.getBoundingClientRect().left > 30) {
+        const now = Date.now();
+        if (!state.isEditingNote && now - lastTap < 350) {
+          const x = e.clientX;
+          const y = e.clientY;
+          setEditMode(true);
+          notesService.getNoteById(state.currentNoteId) && uiManager.renderReminderUI(notesService.getNoteById(state.currentNoteId));
+          box.focus();
+          const range = document.caretRangeFromPoint?.(x, y);
+          if (range) {
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+          }
+        }
+        lastTap = now;
+        return;
+      }
       if (line.dataset.checked) delete line.dataset.checked;
       else line.dataset.checked = '1';
       box.blur();
-      scheduleSave();
+      record();
+      autoSave();
     });
 
     box.addEventListener('paste', (e) => {
@@ -299,6 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
     });
 
+    document.getElementById('export-txt-button').addEventListener('click', exportTxt);
     ui.noteTitleInput.addEventListener('input', scheduleSave);
     window.addEventListener('pagehide', autoSave);
     document.addEventListener('visibilitychange', () => { if (document.hidden) autoSave(); });
@@ -848,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
     openNoteEditor(note = null, { startInEdit = false } = {}) {
       state.currentNoteId = note ? note.id : null;
       state.tempReminderDate = null;
-      state.isEditingNote = true;
+      state.isEditingNote = !note;
 
       ui.noteTitleInput.value = note ? note.title : '';
       ui.noteTitleInput.readOnly = !state.isEditingNote;
@@ -857,6 +941,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ui.reminderContainer.style.display = 'block';
 
       this.mountEditor(note ? note.content : null, !note);
+      resetHistory();
+      setEditMode(!note);
 
       this.renderReminderUI(note);
       this.showOverlay(ui.editorView);
