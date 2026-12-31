@@ -1372,3 +1372,12 @@ textarea {
 .title-row { display: flex; align-items: center; gap: 4px; margin-left: -8px; padding-top: env(safe-area-inset-top, 0px); }
 .title-row #note-title-input { flex: 1; min-width: 0; margin: 0; }
 .editor-main { padding-top: 8px; }
+
+/* ================= MODE LIHAT & LATAR PUTIH ================= */
+#editor-view, #editor-view .editor-main, #editor-view .note-content-editor, #editor-view #note-title-input { background: var(--surface); }
+#edit-note-button { display: none; }
+.note-content-editor { touch-action: manipulation; }
+.title-row #note-title-input { text-overflow: ellipsis; }
+.format-bar.hidden { display: none; }
+.format-bar { gap: 4px; }
+.format-bar button { min-width: 38px; padding: 0 8px; }
