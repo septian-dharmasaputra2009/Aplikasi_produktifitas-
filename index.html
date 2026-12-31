@@ -157,6 +157,7 @@
           </svg>
         </button>
         <input type="text" id="note-title-input" placeholder="Judul Catatan..." aria-label="Judul catatan" />
+        <button type="button" id="export-txt-button" class="icon-btn" aria-label="Simpan sebagai txt" title="Simpan sebagai txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
         <button type="button" id="edit-note-button" class="pill-btn hidden">Edit</button>
       </div>
       <div id="reminder-container" class="reminder-container"></div>
@@ -199,6 +200,8 @@
       <div id="note-content-editor" class="note-content-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi catatan" data-placeholder="Tulis catatan..."></div>
     </main>
     <div id="format-bar" class="format-bar" role="toolbar" aria-label="Format teks">
+      <button type="button" data-cmd="undo" aria-label="Urungkan">↶</button>
+      <button type="button" data-cmd="redo" aria-label="Ulangi">↷</button>
       <button type="button" data-cmd="plain">Teks</button>
       <button type="button" data-cmd="bold" aria-label="Tebal"><b>B</b></button>
       <button type="button" data-cmd="italic" aria-label="Miring"><i>I</i></button>
