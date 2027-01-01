@@ -1225,52 +1225,68 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderHabitsGrid() {
       const grid = ui.habitsGridContainer;
+      const oldScroll = grid.dataset.ready ? grid.scrollLeft : null;
       grid.innerHTML = '';
 
-      const dates = Array.from({ length: 7 }, (_, i) => {
+      const dates = Array.from({ length: 10 }, (_, i) => {
         const d = new Date();
-        d.setDate(d.getDate() - (6 - i));
+        d.setDate(d.getDate() + i - 7);
         return d;
       });
-
-      grid.appendChild(document.createElement('div'));
+      const todayKey = dateUtils.toLocalKey(new Date());
       const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const add = (cls, html) => {
+        const el = document.createElement('div');
+        el.className = cls;
+        el.innerHTML = html;
+        grid.appendChild(el);
+        return el;
+      };
+
+      add('habit-corner', '');
       dates.forEach((d) => {
-        const cell = document.createElement('div');
-        cell.className = 'grid-header-cell';
-        cell.innerHTML = `<span>${dayNames[d.getDay()]}</span><span>${d.getDate()}</span>`;
-        grid.appendChild(cell);
+        const today = dateUtils.toLocalKey(d) === todayKey ? ' today' : '';
+        add(`grid-header-cell${today}`, `<span>${dayNames[d.getDay()]}</span><span>${d.getDate()}</span>`);
       });
 
-      const todayKey = dateUtils.toLocalKey(new Date());
       state.habits.forEach((habit) => {
-        const nameCell = document.createElement('div');
-        nameCell.className = 'grid-habit-name';
-        nameCell.dataset.id = habit.id;
-        nameCell.innerHTML = `<span class="color-dot" style="background-color:${escapeHtml(habit.color || '#b4532a')}"></span><span>${escapeHtml(habit.name)}</span>`;
-        grid.appendChild(nameCell);
+        const color = escapeHtml(habit.color || '#b4532a');
+        const past = (habit.history || []).filter((h) => dateUtils.toLocalKey(h.date) <= todayKey);
+        const streak = habitsService.calculateStreaks({ ...habit, history: past }).current;
+        const pct = (Math.min(streak, 7) / 7) * 100;
+        const name = add('grid-habit-name',
+          `<span class="habit-ring" title="${Math.min(streak, 7)}/7 hari" style="background:conic-gradient(${color} ${pct}%, var(--line) 0)"></span><span style="color:${color}">${escapeHtml(habit.name)}</span>`);
+        name.dataset.id = habit.id;
 
         dates.forEach((d) => {
           const key = dateUtils.toLocalKey(d);
-          const cell = document.createElement('div');
-          cell.className = 'grid-data-cell';
+          const entry = past.find((h) => dateUtils.toLocalKey(h.date) === key);
+          let html = '<span class="mark-empty">×</span>';
+          if (entry && Number(entry.value) > 0) {
+            html = habit.type === 'yesno'
+              ? `<span class="mark-done" style="color:${color}">✓</span>`
+              : `<span style="color:${color}">${escapeHtml(entry.value)}</span><span class="unit">${escapeHtml(habit.unit || '')}</span>`;
+          }
+          const cell = add(`grid-data-cell${key === todayKey ? ' today' : ''}${key > todayKey ? ' future' : ''}`, html);
           cell.dataset.id = habit.id;
           cell.dataset.date = key;
-
-          const entry = Array.isArray(habit.history)
-            ? habit.history.find((h) => dateUtils.toLocalKey(h.date) === key)
-            : null;
-
-          if (entry) {
-            cell.innerHTML =
-              habit.type === 'yesno'
-                ? `<span style="color:${escapeHtml(habit.color || '#b4532a')}">${entry.value === 1 ? '✓' : '×'}</span>`
-                : `<span>${escapeHtml(entry.value)}</span><span class="unit">${escapeHtml(habit.unit || '')}</span>`;
-          }
-          if (key === todayKey) cell.classList.add('today');
-          grid.appendChild(cell);
         });
       });
+
+      grid.dataset.ready = '1';
+      const toToday = () => {
+        const cell = grid.querySelector('.grid-header-cell');
+        grid.scrollLeft = oldScroll ?? cell.offsetWidth * 5;
+      };
+      if (grid.offsetWidth) toToday();
+      else {
+        delete grid.dataset.ready;
+        requestAnimationFrame(() => {
+          if (!grid.offsetWidth) return;
+          toToday();
+          grid.dataset.ready = '1';
+        });
+      }
     },
 
     openAddHabitView(habit = null) {
@@ -1295,74 +1311,75 @@ document.addEventListener('DOMContentLoaded', () => {
     },
 
     renderHeatmap(habit) {
-      ui.heatmapContainer.innerHTML = '';
-      const historyMap = new Map();
-      if (Array.isArray(habit.history)) {
-        habit.history.forEach((entry) => {
-          historyMap.set(dateUtils.toLocalKey(entry.date), entry.value);
-        });
-      }
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'heatmap-scroll-wrapper';
-
-      const today = new Date();
+      const done = new Set((habit.history || [])
+        .filter((h) => Number(h.value) > 0)
+        .map((h) => dateUtils.toLocalKey(h.date)));
+      const today = dateUtils.startOfDay(new Date());
+      const todayKey = dateUtils.toLocalKey(today);
       const year = today.getFullYear();
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const color = escapeHtml(habit.color || '#b4532a');
 
-      for (let m = 0; m < 12; m++) {
-        const monthBox = document.createElement('div');
-        monthBox.className = 'heatmap-month-container';
-        monthBox.id = `heatmap-month-${m}`;
+      const onSwatch = document.getElementById('hm-legend-on-swatch');
+      if (onSwatch) onSwatch.style.background = color;
 
-        const label = document.createElement('div');
-        label.className = 'heatmap-month-label';
-        label.textContent = months[m];
-        monthBox.appendChild(label);
+      const start = new Date(year, 0, 1);
+      start.setDate(start.getDate() - start.getDay());
+      const end = new Date(year, 11, 31);
+      end.setDate(end.getDate() + (6 - end.getDay()));
 
-        const grid = document.createElement('div');
-        grid.className = 'heatmap-grid';
+      const d = new Date(start);
+      let weeks = '';
+      let firstMonthLabeled = false;
 
-        const firstDay = new Date(year, m, 1).getDay();
-        const daysInMonth = new Date(year, m + 1, 0).getDate();
-
-        for (let i = 0; i < firstDay; i++) {
-          const spacer = document.createElement('div');
-          spacer.style.width = '18px';
-          spacer.style.height = '18px';
-          grid.appendChild(spacer);
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const d = new Date(year, m, day);
+      while (d <= end) {
+        let label = '';
+        let cells = '';
+        for (let i = 0; i < 7; i++) {
           const key = dateUtils.toLocalKey(d);
-          const val = historyMap.get(key);
-
-          const cell = document.createElement('div');
-          cell.className = 'heatmap-cell';
-
-          if (val !== undefined && val !== 0) {
-            const ratio = habit.type === 'yesno' ? 1 : Math.min(Number(val) / 5, 1);
-            cell.style.backgroundColor = habit.color || '#b4532a';
-            cell.style.opacity = String(Math.max(0.35, ratio));
+          const inYear = d.getFullYear() === year;
+          const on = done.has(key);
+          if (inYear && d.getDate() === 1) {
+            if (!firstMonthLabeled && d.getMonth() === 0) {
+              label = `Jan ${year}`;
+              firstMonthLabeled = true;
+            } else {
+              label = months[d.getMonth()];
+            }
           }
-
-          const tip = document.createElement('span');
-          tip.className = 'tooltip';
-          tip.textContent = `${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}: ${
-            val !== undefined ? `${val}${habit.type === 'yesno' ? '' : ` ${habit.unit || ''}`}` : 'Kosong'
-          }`;
-          cell.appendChild(tip);
-          grid.appendChild(cell);
+          if (!inYear && !on) {
+            cells += `<div class="hm-cell hm-out" title="${key}">${d.getDate()}</div>`;
+          } else {
+            const isToday = key === todayKey;
+            const isFuture = d > today;
+            const cls = [
+              'hm-cell',
+              on ? 'hm-on' : '',
+              isToday ? 'hm-today' : '',
+              isFuture ? 'hm-future' : '',
+            ].filter(Boolean).join(' ');
+            const style = on ? ` style="background:${color}"` : '';
+            cells += `<div class="${cls}"${style} data-date="${key}" title="${key}">${d.getDate()}</div>`;
+          }
+          d.setDate(d.getDate() + 1);
         }
-
-        monthBox.appendChild(grid);
-        wrapper.appendChild(monthBox);
+        weeks += `<div class="hm-week"><div class="hm-month">${label}</div>${cells}</div>`;
       }
 
-      ui.heatmapContainer.appendChild(wrapper);
-      const currentMonthEl = document.getElementById(`heatmap-month-${today.getMonth()}`);
-      if (currentMonthEl) wrapper.scrollLeft = currentMonthEl.offsetLeft;
+      const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map((n) => `<div>${n}</div>`).join('');
+      ui.heatmapContainer.innerHTML = `<div class="hm"><div class="hm-scroll">${weeks}</div><div class="hm-days"><div></div>${days}</div></div>`;
+
+      const scrollToToday = () => {
+        const scroll = ui.heatmapContainer.querySelector('.hm-scroll');
+        const todayWeek = scroll?.querySelector('.hm-today')?.closest('.hm-week');
+        if (scroll && todayWeek) {
+          const target = todayWeek.offsetLeft - (scroll.clientWidth / 2) + (todayWeek.offsetWidth / 2);
+          scroll.scrollLeft = Math.max(0, target);
+        }
+      };
+
+      requestAnimationFrame(scrollToToday);
+
     },
 
     showHabitDetail(habit) {
@@ -1556,34 +1573,45 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const dataCell = e.target.closest('.grid-data-cell.today');
-    if (!dataCell) return;
+    const dataCell = e.target.closest('.grid-data-cell');
+    if (!dataCell || dataCell.classList.contains('future')) return;
 
     const habit = habitsService.getHabitById(dataCell.dataset.id);
     if (!habit) return;
 
     const [y, m, d] = dataCell.dataset.date.split('-').map(Number);
     const dateObj = new Date(y, m - 1, d);
-    const entry = Array.isArray(habit.history)
-      ? habit.history.find((h) => dateUtils.toLocalKey(h.date) === dataCell.dataset.date)
-      : null;
+    const entry = (habit.history || []).find((h) => dateUtils.toLocalKey(h.date) === dataCell.dataset.date);
+    const save = (value) => {
+      habitsService.updateHistory(habit, dateObj, value);
+      uiManager.renderHabitsGrid();
+    };
 
-    if (habit.type === 'yesno') {
-      const nextVal = !entry ? 1 : entry.value === 1 ? 0 : null;
-      habitsService.updateHistory(habit, dateObj, nextVal);
-    } else {
-      const current = entry ? entry.value : 0;
-      const input = prompt(`Jumlah untuk "${habit.name}" (${habit.unit || ''}):`, current);
-      if (input === null) return;
-      const num = Number(input);
-      if (Number.isNaN(num) || num < 0) {
-        uiManager.showToast('Masukkan angka valid.');
-        return;
+    if (habit.type === 'yesno') save(entry && entry.value === 1 ? null : 1);
+    else askAmount(habit, entry ? entry.value : '', save);
+  }
+
+  function askAmount(habit, current, save) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'amount-dialog';
+    dialog.innerHTML = `<p>${escapeHtml(habit.name)} (${escapeHtml(habit.unit || 'jumlah')})</p>
+      <input type="number" inputmode="decimal" min="0" step="any" value="${escapeHtml(current)}">
+      <div><button type="button" data-act="cancel">Batal</button><button type="button" data-act="ok">Simpan</button></div>`;
+    dialog.addEventListener('click', (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      const raw = dialog.querySelector('input').value;
+      if (act === 'ok') {
+        const num = Number(raw);
+        if (num < 0 || Number.isNaN(num)) return uiManager.showToast('Masukkan angka valid.');
+        save(num > 0 ? num : null);
       }
-      habitsService.updateHistory(habit, dateObj, num);
-    }
-
-    uiManager.renderHabitsGrid();
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    dialog.querySelector('input').focus();
   }
 
   function setupEventListeners() {
@@ -1629,7 +1657,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ui.noteTitleInput.readOnly = false;
       ui.editNoteButton.classList.add('hidden');
       uiManager.renderReminderUI(note);
-      uiManager.mountEditorJs(note.content);
+      uiManager.mountEditor(note.content, true);
     });
 
     ui.noteContentEditor?.addEventListener('click', (e) => {
