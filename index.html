@@ -157,7 +157,11 @@
           </svg>
         </button>
         <input type="text" id="note-title-input" placeholder="Judul Catatan..." aria-label="Judul catatan" />
-        <button type="button" id="export-txt-button" class="icon-btn" aria-label="Simpan sebagai txt" title="Simpan sebagai txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+        <button type="button" id="export-txt-button" class="icon-btn" aria-label="Simpan sebagai txt" title="Simpan sebagai txt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>
+          </svg>
+        </button>
         <button type="button" id="edit-note-button" class="pill-btn hidden">Edit</button>
       </div>
       <div id="reminder-container" class="reminder-container"></div>
@@ -310,8 +314,15 @@
       </div>
 
       <section class="heatmap-section">
-        <h2>Aktivitas Tahunan</h2>
+        <div class="heatmap-heading-row">
+          <h2>Aktivitas Tahunan</h2>
+        </div>
         <div id="heatmap-container"></div>
+        <div class="heatmap-legend">
+          <span class="hm-legend-item"><i id="hm-legend-on-swatch" class="hm-legend-swatch hm-legend-on" aria-hidden="true"></i>Terisi</span>
+          <span class="hm-legend-item"><i class="hm-legend-swatch hm-legend-past" aria-hidden="true"></i>Kosong (lewat)</span>
+          <span class="hm-legend-item"><i class="hm-legend-swatch hm-legend-future" aria-hidden="true"></i>Mendatang</span>
+        </div>
       </section>
 
       <section class="notes-section">
